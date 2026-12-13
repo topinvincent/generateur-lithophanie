@@ -10,6 +10,7 @@ Outil 100 % navigateur qui transforme une image en lithophanie imprimable en 3D.
 - Taille de la lithophanie, épaisseurs mini et maxi, bordure, résolution
 - Cadres : cadre fenêtre, boîte murale (chambre LED, dos amovible), boîte sur socle
 - Lampe lune : sphère creuse au relief lunaire réaliste, ouverture pour LED en bas, photo personnelle en médaillon possible (taille, fondu, position), relief extérieur ou intérieur, socle avec collerette et passage de câble
+- Panorama courbe : photo panoramique en arc de cercle réglable (20 à 240°), socle imprimable avec rainure et gorge pour ruban LED 5 V, découpe automatique en plusieurs pièces selon la taille du plateau
 - Rendu 3D éteint ou allumé : chaud, neutre, froid, néon de couleur au choix, multicolore animé
 - Export STL : lithophanie, boîtier, dos, lune, socle (orientés pour l'impression)
 - Onglet Impression : réglages conseillés par pièce et PLA estimé (g, m, €)
