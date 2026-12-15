@@ -8,10 +8,10 @@ Outil 100 % navigateur qui transforme une image en lithophanie imprimable en 3D.
 
 - Import d'une image (glisser-déposer), réglages luminosité, contraste, gamma, lissage, négatif
 - Taille de la lithophanie, épaisseurs mini et maxi, bordure, résolution
-- Petit texte illuminé en bas de l'image (cadres et panorama) : invisible éteint, lumineux allumé
+- Texte illuminé sur tous les modèles, police au choix (7 polices ou police importée .ttf/.otf) : bas de la lithophanie ou du panorama, gravé de l'intérieur dans le socle de la lune et du ballon, gravé au dos du panneau du panier (caisson LED arrière), bandeau sous la silhouette
 - Cadres : cadre fenêtre, boîte murale (chambre LED, dos amovible), boîte sur socle
 - Lampe lune : sphère creuse au relief lunaire réaliste, ouverture pour LED en bas, photo personnelle en médaillon possible (taille, fondu, position), relief extérieur ou intérieur, socle avec collerette et passage de câble
-- Ballon de basket : sphère avec coutures en creux et grain, numéro caché (1 à 3 caractères) qui n'apparaît qu'allumé, photo en médaillon possible, socle rond ou cadre panier mural (demi-ballon, cercle et filet imprimables)
+- Ballon de basket : sphère avec coutures en creux et grain, numéro caché (1 à 3 caractères) qui n'apparaît qu'allumé, photo en médaillon possible, socle rond ou cadre panier mural (demi-ballon, demi-cercle et demi-filet imprimables) ; une photo ajoutée prend la place du numéro
 - Silhouette détourée : photo d'un objet sur fond uni (ex. une basket), détourage automatique, lithophanie découpée au contour, inclinaison réglable (−60 à 60°), socle lumineux en option (fente, gorge pour ruban LED avec sortie de câble, chambre réfléchissante)
 - Panorama courbe : photo panoramique en arc de cercle réglable (20 à 240°), socle imprimable avec rainure et gorge pour ruban LED 5 V, découpe automatique en plusieurs pièces selon la taille du plateau
 - Rendu 3D éteint ou allumé : chaud, neutre, froid, néon de couleur au choix, multicolore animé
