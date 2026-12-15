@@ -73,6 +73,7 @@ main{position:relative;background:var(--view);overflow:hidden}
 .tot{background:var(--acc2);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .tot b{display:block;font:700 22px/1.1 Archivo,Inter,sans-serif}.tot small{color:var(--mute);font-size:12px}
 .row.sel{grid-template-columns:minmax(0,1fr) 110px}
+.row input[type=text]{grid-row:1;grid-column:2;width:100%;font:600 16px Inter,sans-serif;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:center}
 .row select{grid-row:1;grid-column:2;font:inherit;font-size:15px;padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 #stat{position:absolute;left:12px;right:12px;bottom:12px;color:#d8d6de;font-size:13px;background:rgba(20,19,24,.7);border-radius:8px;padding:6px 10px;width:fit-content;max-width:calc(100% - 24px)}
 #busy{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:15px;background:rgba(0,0,0,.6);padding:10px 16px;border-radius:10px;display:none}
@@ -81,13 +82,13 @@ main{position:relative;background:var(--view);overflow:hidden}
 </style>
 </head>
 <body>
-<header><h1>Générateur de lithophanies</h1><p>Image → relief imprimable, cadre, boîtier lumineux ou lampe lune, export STL</p></header>
+<header><h1>Générateur de lithophanies</h1><p>Image → relief imprimable, cadre, boîtier lumineux, lampe lune ou ballon, silhouette sur pied, export STL</p></header>
 <div class="app">
 <aside>
 <div class="tabs" role="tablist"><button role="tab" id="t-set" aria-selected="true">Réglages</button><button role="tab" id="t-print" aria-selected="false">Impression</button></div>
 <div id="pane-set">
 <section><h2>Forme</h2><div class="types" id="shapes"></div></section>
-<section id="sec-moon"><h2>Lampe lune</h2><div class="types" id="motifs"></div><div id="ctl-moon"></div><div id="ctl-photo"></div></section>
+<section id="sec-moon"><h2>Lampe sphère</h2><div class="types" id="motifs"></div><div id="ctl-moon"></div><div id="sec-ball"><div class="row txt" id="r-num"><label for="num">Numéro caché <small>1 à 3 caractères</small></label><input type="text" id="num" maxlength="3" autocomplete="off"></div><div id="ctl-ball"></div><p class="note">Gardez « Relief à l’intérieur » coché : éteint, le ballon est lisse avec ses coutures en creux ; allumé, le grain et le numéro apparaissent.</p></div><div id="ctl-photo"></div></section>
 <section>
 <h2 id="img-h">Image</h2>
 <label class="drop" id="drop" tabindex="0"><canvas id="thumb" width="192" height="144"></canvas><div><b id="iname">Image d'exemple</b>Cliquez ou déposez une photo (JPG, PNG, WebP)</div><input type="file" id="file" accept="image/*" hidden></label>
@@ -100,6 +101,7 @@ main{position:relative;background:var(--view);overflow:hidden}
 <div id="ctl-box"></div>
 <div id="ctl-pano" hidden></div>
 <div class="colors" id="colors" aria-label="Couleur du boîtier"></div></section>
+<section id="sec-cut"><h2>Silhouette sur pied</h2><div id="ctl-cut"></div><p class="note">Prenez la photo sur un fond uni (mur blanc, drap) ou utilisez un PNG détouré : le fond est retiré automatiquement et la lithophanie suit le contour du sujet.</p></section>
 <section id="sec-socle"><h2>Socle</h2><div id="ctl-socle"></div><p class="note" id="socle-note"></p></section>
 <section><h2>Exporter</h2>
 <div class="exp">
@@ -108,6 +110,9 @@ main{position:relative;background:var(--view);overflow:hidden}
 <button id="x-back">Dos.stl <span id="s-back"></span></button>
 <button id="x-moon">Lune.stl <span id="s-moon"></span></button>
 <button id="x-socle">Socle.stl <span id="s-socle"></span></button>
+<button id="x-cut">Silhouette.stl <span id="s-cut"></span></button>
+<button id="x-foot">Pied.stl <span id="s-foot"></span></button>
+<button id="x-hoop">Panier.stl <span id="s-hoop"></span></button>
 </div>
 <p class="note" id="msg"></p>
 </section>
@@ -1189,8 +1194,10 @@ window.MOON_JPG='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcG
 {
 const $=id=>document.getElementById(id);
 const KEY='lithophanie-params-v1';
-const P={w:100,h:75,keep:true,tmin:0.8,tmax:3,border:3,res:0.25,bri:0,con:0,gam:1,blur:1,inv:false,frame:'wall',depth:30,wall:2.4,gap:0.3,color:'#f2efe9',shape:'flat',D:120,hole:50,mres:.6,minside:false,motif:'moon',psize:70,feather:10,oval:true,prot:0,socle:true,sh:20,mode:'off',temp:'warm',lc:'#ff2d95',dens:1.24,price:22,dia:1.75,arc:120,baseH:22,bed:220};
+const P={w:100,h:75,keep:true,tmin:0.8,tmax:3,border:3,res:0.25,bri:0,con:0,gam:1,blur:1,inv:false,frame:'wall',depth:30,wall:2.4,gap:0.3,color:'#f2efe9',shape:'flat',D:120,hole:50,mres:.6,minside:false,motif:'moon',num:'23',nsize:55,nrot:0,nglow:false,hoop:false,cw:140,thr:18,rim:1.5,bar:10,fh:16,psize:70,feather:10,oval:true,prot:0,socle:true,sh:20,mode:'off',temp:'warm',lc:'#ff2d95',dens:1.24,price:22,dia:1.75,arc:120,baseH:22,bed:220};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const isBall=()=>P.motif==='ball'||P.motif==='ballphoto',isPh=()=>P.motif==='photo'||P.motif==='ballphoto';
+const isHoop=()=>P.shape==='moon'&&isBall()&&P.hoop;
 const isPano=()=>P.shape!=='moon'&&P.frame==='panorama';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 
@@ -1200,8 +1207,10 @@ const CTRL={
  thk:[{k:'tmin',l:'Épaisseur mini (clair)',u:'mm',min:.4,max:2,st:.1},{k:'tmax',l:'Épaisseur maxi (sombre)',u:'mm',min:1.5,max:6,st:.1},{k:'border',l:'Bordure pleine',u:'mm',min:0,max:15,st:.5},{k:'res',l:'Résolution',u:'mm/point',min:.1,max:1,st:.05}],
  fil:[{k:'dens',l:'Densité',u:'g/cm³',min:1,max:1.5,st:.01},{k:'price',l:'Prix de la bobine',u:'€/kg',min:5,max:80,st:1}],
  pano:[{k:'arc',l:'Courbure (angle de l’arc)',u:'°',min:20,max:240,st:5},{k:'baseH',l:'Hauteur du socle LED',u:'mm',min:14,max:50,st:1},{k:'bed',l:'Plateau de l’imprimante',u:'mm',min:120,max:400,st:5}],
- moon:[{k:'D',l:'Diamètre de la lune',u:'mm',min:60,max:200,st:1},{k:'hole',l:'Ouverture pour la LED',u:'mm',min:20,max:90,st:1},{k:'mres',l:'Résolution',u:'mm/point',min:.3,max:1.5,st:.05},{k:'minside',l:'Relief à l’intérieur (extérieur lisse)',t:'check'}],
+ moon:[{k:'D',l:'Diamètre de la sphère',u:'mm',min:60,max:200,st:1},{k:'hole',l:'Ouverture pour la LED',u:'mm',min:20,max:90,st:1},{k:'mres',l:'Résolution',u:'mm/point',min:.3,max:1.5,st:.05},{k:'minside',l:'Relief à l’intérieur (extérieur lisse)',t:'check'}],
+ ball:[{k:'nsize',l:'Hauteur du numéro',u:'°',min:20,max:100,st:1},{k:'nrot',l:'Position du numéro autour du ballon',u:'°',min:-180,max:180,st:5},{k:'nglow',l:'Numéro lumineux (sinon sombre)',t:'check'},{k:'hoop',l:'Cadre panier : demi-ballon mural, panier et filet',t:'check'}],
  photo:[{k:'psize',l:'Taille de la photo',u:'°',min:30,max:150,st:1},{k:'feather',l:'Fondu du bord',u:'°',min:0,max:30,st:1},{k:'prot',l:'Position autour de la lune',u:'°',min:-180,max:180,st:5},{k:'oval',l:'Médaillon ovale',t:'check'}],
+ cut:[{k:'cw',l:'Largeur de la silhouette',u:'mm',min:40,max:300,st:1},{k:'thr',l:'Tolérance du fond (détourage)',min:2,max:80,st:1},{k:'rim',l:'Contour plein autour du sujet',u:'mm',min:0,max:6,st:.5},{k:'bar',l:'Barre du bas (entre dans le pied)',u:'mm',min:6,max:25,st:1},{k:'fh',l:'Hauteur du pied',u:'mm',min:10,max:40,st:1}],
  socle:[{k:'socle',l:'Socle avec passage du câble',t:'check'},{k:'sh',l:'Hauteur du socle',u:'mm',min:10,max:60,st:1}],
  box:[{k:'depth',l:'Profondeur de la chambre LED',u:'mm',min:10,max:80,st:1},{k:'wall',l:'Épaisseur des parois',u:'mm',min:1.2,max:5,st:.1},{k:'gap',l:'Jeu d’emboîtement',u:'mm',min:0,max:1,st:.05}]
 };
@@ -1214,11 +1223,14 @@ const TYPES=[
 ];
 const SHAPES=[
  {id:'flat',n:'Panneau plat',d:'Lithophanie classique, cadre ou boîte',s:'<rect x="30" y="6" width="40" height="32" rx="2" fill="currentColor" opacity=".3"/><rect x="34" y="10" width="32" height="24" fill="#ffd68a" opacity=".8"/>'},
- {id:'moon',n:'Lampe lune',d:'Sphère creuse, LED par dessous',s:'<rect x="38" y="36" width="24" height="7" rx="2" fill="currentColor"/><circle cx="50" cy="19" r="17" fill="#ffd68a"/><circle cx="43" cy="14" r="4" fill="#d9b06a"/><circle cx="56" cy="23" r="5" fill="#d9b06a"/><circle cx="54" cy="10" r="2.5" fill="#d9b06a"/>'}
+ {id:'cut',n:'Silhouette sur pied',d:'Détourée autour du sujet (ex. une paire de chaussures)',s:'<path d="M22 30 21 14q2-6 9-6l12 5q8 2 13 8l14 3q7 2 7 6H22z" fill="#ffd68a"/><rect x="18" y="33" width="64" height="8" rx="2" fill="currentColor"/>'},
+ {id:'moon',n:'Lampe sphère',d:'Lune ou ballon de basket, LED par dessous',s:'<rect x="38" y="36" width="24" height="7" rx="2" fill="currentColor"/><circle cx="50" cy="19" r="17" fill="#ffd68a"/><circle cx="43" cy="14" r="4" fill="#d9b06a"/><circle cx="56" cy="23" r="5" fill="#d9b06a"/><circle cx="54" cy="10" r="2.5" fill="#d9b06a"/>'}
 ];
 const MOTIFS=[
  {id:'moon',n:'Lune seule',d:'Relief lunaire réaliste',s:'<circle cx="50" cy="22" r="19" fill="#ffd68a"/><circle cx="42" cy="16" r="5" fill="#d9b06a"/><circle cx="57" cy="27" r="6" fill="#d9b06a"/><circle cx="56" cy="12" r="3" fill="#d9b06a"/>'},
- {id:'photo',n:'Lune + photo',d:'Votre photo en médaillon sur la face',s:'<circle cx="50" cy="22" r="19" fill="#ffd68a"/><ellipse cx="50" cy="22" rx="10" ry="12" fill="#8a6a3b"/><circle cx="50" cy="18" r="4" fill="#ffd68a"/><path d="M42 31q8-9 16 0z" fill="#ffd68a"/>'}
+ {id:'photo',n:'Lune + photo',d:'Votre photo en médaillon sur la face',s:'<circle cx="50" cy="22" r="19" fill="#ffd68a"/><ellipse cx="50" cy="22" rx="10" ry="12" fill="#8a6a3b"/><circle cx="50" cy="18" r="4" fill="#ffd68a"/><path d="M42 31q8-9 16 0z" fill="#ffd68a"/>'},
+ {id:'ball',n:'Ballon de basket',d:'Coutures, grain et numéro qui apparaît allumé',s:'<circle cx="50" cy="22" r="19" fill="#f08a3c"/><path d="M31 22h38M50 3v38M37 8q8 14 0 28M63 8q-8 14 0 28" stroke="#3a2416" stroke-width="2" fill="none"/>'},
+ {id:'ballphoto',n:'Ballon + photo',d:'Ballon avec votre photo en médaillon',s:'<circle cx="50" cy="22" r="19" fill="#f08a3c"/><path d="M31 22h38M50 3v38" stroke="#3a2416" stroke-width="2"/><ellipse cx="50" cy="22" rx="9" ry="11" fill="#8a6a3b"/>'}
 ];
 const COLORS=['#f2efe9','#2b2a30','#8a5a3b','#c9ccd1','#3f6b5a','#e2532f'];
 
@@ -1248,15 +1260,16 @@ function syncUI(){
  document.querySelectorAll('#temp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===P.temp));
  $('lc').value=P.lc;$('dia').value=String(P.dia);
  $('x-back').disabled=!boxy;$('x-box').disabled=P.frame==='none';
- const moon=P.shape==='moon';
+ const moon=P.shape==='moon',cut=P.shape==='cut';
  document.querySelectorAll('#shapes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===P.shape));
  document.querySelectorAll('#motifs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===P.motif));
- $('sec-dim').hidden=$('sec-frame').hidden=moon;$('sec-moon').hidden=$('sec-socle').hidden=!moon;
- $('r-border').hidden=$('r-res').hidden=moon;
- for(const k of['x-litho','x-box','x-back'])$(k).hidden=moon;for(const k of['x-moon','x-socle'])$(k).hidden=!moon;
- $('x-socle').disabled=!P.socle;$('r-sh').classList.toggle('off',!P.socle);
- for(const k of['psize','feather','prot'])$('r-'+k).classList.toggle('off',P.motif!=='photo');
- (moon?$('sec-socle'):$('sec-frame')).insertBefore($('colors'),moon?$('socle-note'):null);
+ $('sec-dim').hidden=$('sec-frame').hidden=moon||cut;$('sec-cut').hidden=!cut;$('x-cut').hidden=$('x-foot').hidden=!cut;$('sec-moon').hidden=$('sec-socle').hidden=!moon;
+ $('r-border').hidden=moon||cut;$('r-res').hidden=moon;$('r-hole').hidden=isHoop();
+ for(const k of['x-litho','x-box','x-back'])$(k).hidden=moon||cut;for(const k of['x-moon','x-socle'])$(k).hidden=!moon;
+ $('x-socle').disabled=!P.socle&&!isHoop();$('r-sh').classList.toggle('off',!P.socle);$('x-hoop').hidden=!isHoop();$('x-socle').firstChild.nodeValue=isHoop()?'Cadre.stl ':'Socle.stl ';$('sec-socle').hidden=$('sec-socle').hidden||isHoop();
+ for(const k of['psize','feather','prot'])$('r-'+k).classList.toggle('off',!isPh());
+ $('sec-ball').hidden=!isBall();$('num').value=P.num;$('x-moon').firstChild.nodeValue=isBall()?'Ballon.stl ':'Lune.stl ';
+ (isHoop()?$('sec-moon'):moon?$('sec-socle'):cut?$('sec-cut'):$('sec-frame')).insertBefore($('colors'),moon&&!isHoop()?$('socle-note'):null);
  $('colors').setAttribute('aria-label',moon?'Couleur du socle':'Couleur du boîtier');
  $('img-h').textContent=moon?'Photo et réglages du relief':'Image';
  $('thk-note').textContent=moon?'Zones sombres de la carte = plus épaisses. Les mers lunaires ressortent quand la lampe est allumée.':'Zones sombres = plus épaisses. Imprimez la face plate sur le plateau, remplissage 100 %, filament blanc.';
@@ -1271,7 +1284,8 @@ for(const g in CTRL)for(const c of CTRL[g]){
 }
 $('types').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setP('frame',b.dataset.f);fitCam=true}});
 $('shapes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setP('shape',b.dataset.s);fitCam=true}});
-$('motifs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setP('motif',b.dataset.o)});
+$('motifs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if((b.dataset.o==='ball'||b.dataset.o==='ballphoto')&&!isBall())P.minside=true;setP('motif',b.dataset.o)}});
+$('num').addEventListener('input',e=>{P.num=e.target.value.slice(0,3);numL=null;save();schedule()});
 $('colors').addEventListener('click',e=>{const b=e.target.closest('button');if(b){P.color=b.dataset.c;save();syncUI();applyLook()}});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){P.mode=b.dataset.m;save();syncUI();applyLook()}});
 $('temp').addEventListener('click',e=>{const b=e.target.closest('button');if(b){P.temp=b.dataset.t;if(P.mode!=='on')P.mode='on';save();syncUI();applyLook()}});
@@ -1304,10 +1318,23 @@ function sampleImage(){
  x.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<40;i++){x.fillRect((i*197)%800,(i*83)%180,2,2)}
  c.sample=true;c.wide=false;return c;
 }
+function sampleShoes(){ /* exemple : paire de baskets génériques sur fond blanc */
+ const c=document.createElement('canvas');c.width=1000;c.height=560;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,560);
+ const shoe=(ox,oy,sc,flip,tone)=>{x.save();x.translate(ox,oy);x.scale(flip?-sc:sc,sc);
+  x.fillStyle=tone[0];x.beginPath();x.moveTo(0,185);x.lineTo(0,160);x.lineTo(405,160);x.quadraticCurveTo(430,165,425,190);x.quadraticCurveTo(420,205,400,205);x.lineTo(20,205);x.quadraticCurveTo(0,205,0,185);x.fill();
+  x.fillStyle=tone[1];x.beginPath();x.moveTo(12,160);x.lineTo(8,90);x.quadraticCurveTo(10,35,70,28);x.lineTo(95,30);x.quadraticCurveTo(120,62,165,66);x.quadraticCurveTo(215,75,260,108);x.lineTo(345,124);x.quadraticCurveTo(405,134,410,160);x.closePath();x.fill();
+  x.fillStyle=tone[2];x.beginPath();x.moveTo(12,150);x.lineTo(410,150);x.lineTo(410,162);x.lineTo(12,162);x.fill();
+  x.beginPath();x.moveTo(60,140);x.quadraticCurveTo(170,120,300,128);x.quadraticCurveTo(200,108,90,95);x.closePath();x.fill();
+  x.strokeStyle=tone[2];x.lineWidth=7;x.lineCap='round';for(let k=0;k<5;k++){const a=125+k*26,b=70+k*10;x.beginPath();x.moveTo(a,b);x.lineTo(a+30,b+16);x.stroke()}
+  x.fillStyle=tone[0];x.beginPath();x.ellipse(40,60,16,30,0,0,7);x.fill();x.restore()};
+ shoe(540,110,.95,false,['#1e1e1e','#5c5c62','#f2f2f2']);
+ shoe(440,175,1.02,false,['#3a3a3a','#7d7d82','#e6e6e6']);
+ c.sample=true;return c;
+}
 function loadFile(f){
  if(!f||!f.type.startsWith('image/'))return msg('Ce fichier n’est pas une image.');
  const u=URL.createObjectURL(f),im=new Image();
- im.onload=()=>{img=im;photoL=null;imgName=f.name;$('iname').textContent=f.name;if(P.shape==='moon'&&P.motif!=='photo'){P.motif='photo';save();syncUI()}fitCam=P.shape!=='moon';schedule()};
+ im.onload=()=>{img=im;photoL=null;imgName=f.name;$('iname').textContent=f.name;if(P.shape==='moon'&&!isPh()){P.motif=isBall()?'ballphoto':'photo';save();syncUI()}fitCam=P.shape!=='moon';schedule()};
  im.onerror=()=>msg('Impossible de lire cette image.');im.src=u;
 }
 $('file').addEventListener('change',e=>loadFile(e.target.files[0]));
@@ -1514,8 +1541,144 @@ function bil(g,u,v,wrap){ /* u,v in [0,1], v=0 top row */
  return(L[y0*g.w+x0]*(1-fx)+L[y0*g.w+x1]*fx)*(1-fy)+(L[y1*g.w+x0]*(1-fx)+L[y1*g.w+x1]*fx)*fy;
 }
 {const m=new Image();m.onload=()=>{moonL=grayOf(m,4096);if(P.shape==='moon')schedule()};m.onerror=()=>{$('stat').textContent='Carte lunaire introuvable.'};m.src=window.MOON_JPG||'';}
+/* ballon : coutures (2 grands cercles + 2 courbes), grain en relief ; d = direction unitaire, z vers le haut */
+function ballVal(d,R){
+ const ws=1.1/R,c1=Math.abs(Math.asin(Math.max(-1,Math.min(1,d[2])))),c2=Math.abs(Math.asin(Math.max(-1,Math.min(1,d[0])))),c3=Math.abs(Math.acos(Math.min(1,Math.abs(d[0])))-.82);
+ const sd=Math.min(c1,c2,c3),k=2*Math.PI/2.4,X=d[0]*R,Y=d[1]*R,Z=d[2]*R;
+ let v=.62+.03*Math.sin(k*X)*Math.sin(k*Y)*Math.sin(k*Z);
+ const e=Math.min(1,Math.max(0,(sd-ws)/(ws*.6)));v=v*e+.04*(1-e);
+ return{v,g:.7*(1-e)};
+}
+let numL=null;
+/* ---------- cadre panier ---------- */
+function prism(out,p,q,s){ /* poutre de section carrée s entre p et q */
+ const d=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],l=Math.hypot(...d)||1,u=d.map(v=>v/l),a=Math.abs(u[1])<.9?[0,1,0]:[1,0,0];
+ let e1=[u[1]*a[2]-u[2]*a[1],u[2]*a[0]-u[0]*a[2],u[0]*a[1]-u[1]*a[0]];const n1=Math.hypot(...e1);e1=e1.map(v=>v/n1*s/2);
+ const e2=[u[1]*e1[2]-u[2]*e1[1],u[2]*e1[0]-u[0]*e1[2],u[0]*e1[1]-u[1]*e1[0]];
+ const C=(o,i,j)=>[o[0]+i*e1[0]+j*e2[0],o[1]+i*e1[1]+j*e2[1],o[2]+i*e1[2]+j*e2[2]];
+ const A=[C(p,-1,-1),C(p,1,-1),C(p,1,1),C(p,-1,1)],B=[C(q,-1,-1),C(q,1,-1),C(q,1,1),C(q,-1,1)];
+ const tri=(x,y,z)=>out.push(...x,...y,...z),quad=(x,y,z,w)=>{tri(x,y,z);tri(x,z,w)};
+ quad(A[0],A[3],A[2],A[1]);quad(B[0],B[1],B[2],B[3]);for(let k=0;k<4;k++){const k1=(k+1)%4;quad(A[k],A[k1],B[k1],B[k])}
+}
+function annulus(out,r0,r1,h0,h1,n,map){ /* anneau autour de l'axe local z, map(x,y,z) -> monde */
+ const P3=(r,a,z)=>map(r*Math.cos(a),r*Math.sin(a),z),tri=(x,y,z)=>out.push(...x,...y,...z),quad=(x,y,z,w)=>{tri(x,y,z);tri(x,z,w)};
+ for(let k=0;k<n;k++){const a0=k/n*2*Math.PI,a1=(k+1)/n*2*Math.PI;
+  quad(P3(r1,a0,h0),P3(r1,a1,h0),P3(r1,a1,h1),P3(r1,a0,h1));quad(P3(r0,a0,h0),P3(r0,a0,h1),P3(r0,a1,h1),P3(r0,a1,h0));
+  quad(P3(r0,a0,h0),P3(r0,a1,h0),P3(r1,a1,h0),P3(r1,a0,h0));quad(P3(r0,a0,h1),P3(r1,a0,h1),P3(r1,a1,h1),P3(r0,a1,h1))}
+}
+function hoopParts(G){
+ const D=P.D,R=G.R,m=18,fb=8,dep=24,pl=5;
+ const half=Math.max(D+2*m,1.2*D+2*m),Wb=2*half,Hb=D+2*m+10,bx=-half/2,X0=-half,X1=half,Y0=-Hb/2,Y1=Hb/2;
+ const rin=R-P.tmax,rc=rin-.4,hs=Math.max(8,(rc-4)/Math.SQRT2);
+ const boxes=[];
+ boxes.push(...plate(X0+fb,0,Y0+fb,Y1-fb,-pl,0,[{x0:bx-hs,x1:bx+hs,y0:-hs,y1:hs}]));
+ boxes.push([X0,X0+fb,Y0,Y1,-pl,dep],[X1-fb,X1,Y0,Y1,-pl,dep],[X0+fb,X1-fb,Y0,Y0+fb,-pl,dep],[X0+fb,X1-fb,Y1-fb,Y1,-pl,dep],[0,fb,Y0+fb,Y1-fb,-pl,dep]);
+ const Rr=Math.min(.55*D,(half-fb)/2-4),hx=half/2+fb/2,yr=Y0+fb+Hb*.32,cz=dep+Rr+8,sec=4;
+ boxes.push([fb,X1-fb,yr-sec-3,yr+3,-pl,dep]);
+ const frame=Array.from(boxTris(boxes));
+ annulus(frame,rc-2.4,rc,0,4,96,(x,y,z)=>[bx+x,y,z]);
+ const hoop=[],Rm=Rr-sec/2,N=16,L=3,hh=Rr*.9,rb=Rm*.62;
+ annulus(hoop,Rr-sec,Rr,yr-sec,yr,96,(x,y,z)=>[hx+x,z,cz-y]);
+ hoop.push(...boxTris([[hx-12,hx+12,yr-sec,yr,dep,cz-Rr+2]]));
+ const pt=(k,i)=>{const r=Rm-(Rm-rb)*k/L,a=(i+k*.5)/N*2*Math.PI;return[hx+r*Math.cos(a),yr-sec-hh*k/L,cz+r*Math.sin(a)]};
+ for(let k=0;k<L;k++)for(let i=0;i<N;i++){prism(hoop,pt(k,i),pt(k+1,i),1.6);prism(hoop,pt(k,i),pt(k+1,i-1),1.6)}
+ annulus(hoop,rb-1.5,rb+1.5,yr-sec-hh-1.5,yr-sec-hh+1.5,64,(x,y,z)=>[hx+x,z,cz-y]);
+ return{frame:new Float32Array(frame),hoop:new Float32Array(hoop),bx,Wb,Hb,dep,cz,Rr,hs};
+}
+function framePrint(t){let mn=1e9;for(let i=2;i<t.length;i+=3)mn=Math.min(mn,t[i]);for(let i=2;i<t.length;i+=3)t[i]-=mn;return t}
+function hoopPrint(t){ /* dessus du cercle sur le plateau, filet vers le haut */
+ let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+ for(let i=0;i<t.length;i+=3){const y=t[i+1],z=t[i+2];t[i+1]=z;t[i+2]=-y;for(let a=0;a<3;a++){mn[a]=Math.min(mn[a],t[i+a]);mx[a]=Math.max(mx[a],t[i+a])}}
+ for(let i=0;i<t.length;i+=3){t[i]-=(mn[0]+mx[0])/2;t[i+1]-=(mn[1]+mx[1])/2;t[i+2]-=mn[2]}return t}
+function numberMap(txt){
+ const c=document.createElement('canvas'),x=c.getContext('2d'),f='800 200px Archivo, "Arial Black", Inter, sans-serif';x.font=f;
+ const tw=Math.max(60,x.measureText(txt||' ').width);c.width=Math.ceil(tw+40);c.height=240;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ x.font=f;x.fillStyle='#000';x.textAlign='center';x.textBaseline='middle';x.fillText(txt||'',c.width/2,128);
+ return grayOf(c,512);
+}
+/* ---------- silhouette sur pied ---------- */
+function subjMask(img,sx,sy,sw,sh,w,h){
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+ const d=x.getImageData(0,0,w,h).data,N=w*h,L=new Float32Array(N),M=new Uint8Array(N).fill(1);
+ let r=0,g=0,b=0,n=0;const acc=i=>{if(d[4*i+3]>128){r+=d[4*i];g+=d[4*i+1];b+=d[4*i+2];n++}};
+ for(let i=0;i<w;i++){acc(i);acc((h-1)*w+i)}for(let j=0;j<h;j++){acc(j*w);acc(j*w+w-1)}
+ if(n){r/=n;g/=n;b/=n}const T=P.thr*4.4;
+ const bgl=i=>d[4*i+3]<128||Math.hypot(d[4*i]-r,d[4*i+1]-g,d[4*i+2]-b)<T;
+ const st=[];const push=i=>{if(M[i]&&bgl(i)){M[i]=0;st.push(i)}};
+ for(let i=0;i<w;i++){push(i);push((h-1)*w+i)}for(let j=0;j<h;j++){push(j*w);push(j*w+w-1)}
+ while(st.length){const i=st.pop(),px=i%w,py=(i-px)/w;if(px>0)push(i-1);if(px<w-1)push(i+1);if(py>0)push(i-w);if(py<h-1)push(i+w)}
+ for(let i=0;i<N;i++){const a=d[4*i+3]/255,l=(.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2])/255;L[i]=l*a+(1-a)}
+ return{L,M};
+}
+function cutMap(res){
+ const w1=Math.min(400,img.width),h1=Math.max(2,Math.round(w1*img.height/img.width)),M1=subjMask(img,0,0,img.width,img.height,w1,h1).M;
+ let x0=w1,x1=-1,y0=h1,y1=-1;for(let j=0;j<h1;j++)for(let i=0;i<w1;i++)if(M1[j*w1+i]){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+ if(x1<0){x0=0;y0=0;x1=w1-1;y1=h1-1}
+ x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(w1-1,x1+2);y1=Math.min(h1-1,y1+2);
+ const kx=img.width/w1,ky=img.height/h1,sx=x0*kx,sy=y0*ky,sw=(x1-x0+1)*kx,sh=(y1-y0+1)*ky;
+ const cw=Math.max(8,Math.round(P.cw/res)),ch=Math.max(8,Math.round(cw*sh/sw)),{L,M}=subjMask(img,sx,sy,sw,sh,cw,ch);
+ const k=1+P.con/50,dt=P.tmax-P.tmin;
+ let low=-1;for(let j=ch-1;j>=0&&low<0;j--)for(let i=0;i<cw;i++)if(M[j*cw+i]){low=j;break}if(low<0)low=ch-1;
+ const mr=Math.ceil(P.rim/res)+1,br=Math.max(3,Math.round(P.bar/res)),ov=Math.max(1,Math.round(1.5/res)),b0=br-ov;
+ const nx=cw+2*mr,ny=b0+low+1+mr,t=new Float32Array(nx*ny).fill(P.tmax),m=new Uint8Array(nx*ny);
+ for(let j=0;j<=low;j++)for(let i=0;i<cw;i++)if(M[j*cw+i]){let v=(L[j*cw+i]-.5)*k+.5+P.bri/100;v=Math.min(1,Math.max(0,v));v=Math.pow(v,1/P.gam);if(P.inv)v=1-v;const q=(b0+low-j)*nx+i+mr;m[q]=2;t[q]=P.tmin+(1-v)*dt}
+ if(P.blur){for(let p=0;p<P.blur;p++){const o=t.slice();for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const q=j*nx+i;if(m[q]!==2)continue;let s=0,n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const r=q+dj*nx+di;if(m[r]===2){s+=t[r];n++}}o[q]=s/n}t.set(o)}}
+ for(let it=0;it<mr-1;it++){const o=m.slice(),diag=it%2===1;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=j*nx+i;if(m[q])continue;
+  let hit=(i>0&&m[q-1])||(i<nx-1&&m[q+1])||(j>0&&m[q-nx])||(j<ny-1&&m[q+nx]);
+  if(!hit&&diag)hit=(i>0&&j>0&&m[q-nx-1])||(i<nx-1&&j>0&&m[q-nx+1])||(i>0&&j<ny-1&&m[q+nx-1])||(i<nx-1&&j<ny-1&&m[q+nx+1]);
+  if(hit)o[q]=1}m.set(o)}
+ let xa=nx,xb=-1;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(m[j*nx+i]){if(i<xa)xa=i;if(i>xb)xb=i}
+ for(let j=0;j<br;j++)for(let i=xa;i<=xb;i++){const q=j*nx+i;if(!m[q])m[q]=1;t[q]=P.tmax}
+ /* parties qui flottent au-dessus de la barre : colonne pleine jusqu'à la barre */
+ for(let i=xa;i<=xb;i++){let j=br;while(j<ny&&!m[j*nx+i])j++;if(j<ny)for(let jj=br;jj<j;jj++)m[jj*nx+i]=1}
+ for(let q=0;q<nx*ny;q++)if(m[q]===1)t[q]=P.tmax;
+ return{nx,ny,sx:res,sy:res,W:(nx-1)*res,H:(ny-1)*res,t,m,xa,xb,br};
+}
+/* maillage découpé : face plate z=0 vers l'avant, relief vers -z, cellules dont les 4 nœuds sont dans le masque */
+function cutMesh(h){
+ const{nx,ny,sx,W,H,t,m}=h,x0=-W/2,y0=-H/2,N=nx*ny,pos=new Float32Array(2*N*3),uv=new Float32Array(2*N*2);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const v=j*nx+i;for(const[k,z]of[[v,-t[v]],[v+N,0]]){pos[3*k]=x0+i*sx;pos[3*k+1]=y0+j*sx;pos[3*k+2]=z;uv[2*k]=i/(nx-1);uv[2*k+1]=j/(ny-1)}}
+ const ins=(i,j)=>i>=0&&j>=0&&i<nx-1&&j<ny-1&&m[j*nx+i]&&m[j*nx+i+1]&&m[(j+1)*nx+i]&&m[(j+1)*nx+i+1];
+ const idx=[];
+ for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){if(!ins(i,j))continue;const a=j*nx+i,b=a+1,c=a+nx+1,d=a+nx;
+  idx.push(a,d,c,a,c,b, N+a,N+b,N+c,N+a,N+c,N+d);
+  const E=[[a,b,i,j-1],[b,c,i+1,j],[c,d,i,j+1],[d,a,i-1,j]];
+  for(const[p,q,ni,nj]of E)if(!ins(ni,nj))idx.push(N+p,p,N+q,N+q,p,q)}
+ return{pos,uv,idx:new Uint32Array(idx)};
+}
+function footBoxes(h){
+ const x0=-h.W/2,y0=-h.H/2,xa=x0+h.xa*h.sx,xb=x0+h.xb*h.sx,T=P.tmax,c=P.gap,sd=Math.max(3,Math.min(h.br*h.sx-2,8)),fh=Math.max(P.fh,sd+c+3),zf=Math.max(T/2+12,20),zm=-T/2;
+ const X0=xa-8,X1=xb+8,Z0=zm-zf,Z1=zm+zf,ya=y0-c,yt=y0+sd;
+ const boxes=[[X0,X1,yt-fh,ya,Z0,Z1],[X0,X1,ya,yt,c,Z1],[X0,X1,ya,yt,Z0,-T-c],[X0,xa-c,ya,yt,-T-c,c],[xb+c,X1,ya,yt,-T-c,c]];
+ return{boxes,L:X1-X0,D:Z1-Z0,fh,sd};
+}
+function footPrint(t){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+ for(let i=0;i<t.length;i+=3){const y=t[i+1],z=t[i+2];t[i+1]=-z;t[i+2]=y;for(let a=0;a<3;a++){mn[a]=Math.min(mn[a],t[i+a]);mx[a]=Math.max(mx[a],t[i+a])}}
+ for(let i=0;i<t.length;i+=3){t[i]-=(mn[0]+mx[0])/2;t[i+1]-=(mn[1]+mx[1])/2;t[i+2]-=mn[2]}return t}
+let lastCut=null;
+function rebuildCut(){
+ const pr=Math.max(P.res,P.cw/320),h=cutMap(pr),m=cutMesh(h),fb=footBoxes(h);
+ const lit=texFrom(h,I=>I),off=texFrom(h,I=>.86+.14*I);thumbFrom(img);
+ const bt=boxTris(fb.boxes);lastCut={vol:triVol(meshTris(m)),fvol:triVol(bt),h,fb};lastF=null;lastHM=null;lastMoon=null;
+ const f0=v=>v.toFixed(0),nc=Math.round(h.W/P.res)*Math.round(h.H/P.res);
+ $('s-cut').textContent=`${f0(h.W)} × ${f0(h.H)} × ${P.tmax} mm · ~${mb(84+50*nc*2.3)}`;$('s-foot').textContent=`${f0(fb.L)} × ${f0(fb.D)} × ${f0(fb.fh)} mm`;
+ $('stat').textContent=`Silhouette ${f0(h.W)} × ${f0(h.H)} mm, ${P.tmin}–${P.tmax} mm · pied ${f0(fb.L)} × ${f0(fb.D)} mm, fente ${f0(fb.sd)} mm · glisser pour tourner, molette pour zoomer`;
+ msg('');printTab();
+ if(!R)return;
+ clear3D();if(litTex){litTex.dispose();offTex.dispose()}litTex=lit.tx;offTex=off.tx;
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(m.pos,3));g.setAttribute('uv',new T3.BufferAttribute(m.uv,2));g.setIndex(new T3.BufferAttribute(m.idx,1));g.computeVertexNormals();
+ lithoObj=new T3.Mesh(g,lithoMat);scene.add(lithoObj);boxObj=boxMesh(fb.boxes);scene.add(boxObj);applyLook();
+ VC=[0,(-fb.fh+fb.sd)/2,-P.tmax/2];lastOuter=[fb.L,h.H+fb.fh-fb.sd,fb.D];
+ halo.scale.set(h.W*2.4,h.H*2.6,1);halo.position.set(0,0,-fb.D/2-4);glow.position.set(0,0,Math.max(h.W,h.H)*.9);
+ if(fitCam){view('34');fitCam=false}
+}
+function cutPieces(){
+ const{vol,fvol,h,fb}=lastCut,f0=v=>v.toFixed(0);
+ return[{n:'Silhouette',v:vol,m:vol,d:`${f0(h.W)} × ${f0(h.H)} × ${P.tmax} mm · PLA blanc`,s:[['Orientation','face plate sur le plateau'],['Buse','0,4 mm'],['Hauteur de couche','0,12 mm'],['Parois / remplissage','100 % (ou 10 parois)'],['Vitesse','30 à 40 mm/s'],['Température','205 °C buse · 60 °C plateau'],['Supports','aucun'],['Bordure (brim)','3 mm conseillés : contour découpé']]},
+  {n:'Pied',v:fvol,m:fvol*.55,d:`${f0(fb.L)} × ${f0(fb.D)} × ${f0(fb.fh)} mm · PLA opaque`,s:[['Orientation','dessous sur le plateau, fente vers le haut (fichier déjà orienté)'],['Hauteur de couche','0,2 mm'],['Parois','3 périmètres'],['Remplissage','20 % gyroïde'],['Supports','aucun'],['Fente',`${(P.tmax+2*P.gap).toFixed(1)} mm de large, ${f0(fb.sd)} mm de profondeur`],['Lumière','posez une bougie LED ou un palet LED derrière la silhouette']]}];
+}
 function moonGeo(){
- const R=P.D/2,Rref=R-P.tmax,a=Math.min(P.hole/2,Rref*.8),zc=-Math.sqrt(Rref*Rref-a*a),thMax=Math.PI-Math.asin(a/Rref);
+ const R=P.D/2,Rref=R-P.tmax,a=isHoop()?Rref:Math.min(P.hole/2,Rref*.8),zc=-Math.sqrt(Rref*Rref-a*a),thMax=Math.PI-Math.asin(a/Rref);
  return{R,Rref,a,zc,thMax,rb:Math.sqrt(Math.max(0,R*R-zc*zc))};
 }
 /* grid: row j=0 north pole .. j=nr base ring; column i=0..ns (seam duplicated), longitude 0 faces the viewer (-y) */
@@ -1523,18 +1686,24 @@ function moonMap(res){
  const G=moonGeo(),{R,thMax}=G;
  const ns=Math.max(24,Math.round(2*Math.PI*R/res)),nr=Math.max(8,Math.round(thMax*R/res)),nx=ns+1,ny=nr+1;
  let L=new Float32Array(nx*ny);
- const ph=P.motif==='photo';
+ const ph=isPh(),ball=isBall(),hp=isHoop();
+ if(ball&&!numL)numL=numberMap(P.num);
+ const g=new Float32Array(nx*ny),nr0=P.nrot*Math.PI/180,nf=[Math.sin(nr0),-Math.cos(nr0)],nrt=[Math.cos(nr0),Math.sin(nr0)],NH=P.nsize*Math.PI/180,NW=NH*(numL?numL.w/numL.h:1);
  if(ph&&!photoL)photoL=grayOf(img,1024);
  const pr=P.prot*Math.PI/180,f=[Math.sin(pr),-Math.cos(pr),0],rt=[Math.cos(pr),Math.sin(pr),0];
  const A=P.psize*Math.PI/180,asp=ph?photoL.w/photoL.h:1,aw=asp>=1?A:A*asp,ah=asp>=1?A/asp:A,fe=P.feather*Math.PI/180;
  for(let j=0;j<ny;j++){const th=thMax*j/nr,st=Math.sin(th),ct=Math.cos(th);
   for(let i=0;i<ns;i++){const u=i/ns,lam=2*Math.PI*u-Math.PI;
-   let v=bil(moonL,u,th/Math.PI,true);
+   let v;
+   if(ball){let d=[st*Math.sin(lam),-st*Math.cos(lam),ct];if(hp)d=[d[0],-d[2],d[1]];const b=ballVal(d,R);v=b.v;g[j*nx+i]=b.g}else v=bil(moonL,u,th/Math.PI,true);
    if(ph){const d=[st*Math.sin(lam),-st*Math.cos(lam),ct],cp=Math.min(1,Math.max(-1,d[0]*f[0]+d[1]*f[1])),psi=Math.acos(cp),px=d[0]*rt[0]+d[1]*rt[1],py=d[2],hy=Math.hypot(px,py);
     if(psi<A*.75+fe){const X=hy>1e-9?psi*px/hy:0,Y=hy>1e-9?psi*py/hy:0,qx=X/(aw/2),qy=Y/(ah/2);
      const edge=P.oval?(1-Math.hypot(qx,qy))*Math.min(aw,ah)/2:Math.min((1-Math.abs(qx))*aw/2,(1-Math.abs(qy))*ah/2);
      let w=fe>0?Math.min(1,Math.max(0,edge/fe)):(edge>0?1:0);w=w*w*(3-2*w);
-     if(w>0)v=v*(1-w)+bil(photoL,.5+qx/2,.5-qy/2,false)*w}}
+     if(w>0){v=v*(1-w)+bil(photoL,.5+qx/2,.5-qy/2,false)*w;g[j*nx+i]*=1-w}}}
+   if(ball&&numL&&P.num.trim()){let d=[st*Math.sin(lam),-st*Math.cos(lam),ct];if(hp)d=[d[0],-d[2],d[1]];const cp=Math.min(1,Math.max(-1,d[0]*nf[0]+d[1]*nf[1])),psi=Math.acos(cp),px=d[0]*nrt[0]+d[1]*nrt[1],py=d[2],hy=Math.hypot(px,py);
+    if(psi<Math.max(NW,NH)*.75){const qx=(hy>1e-9?psi*px/hy:0)/(NW/2),qy=(hy>1e-9?psi*py/hy:0)/(NH/2);
+     if(Math.abs(qx)<1&&Math.abs(qy)<1){const w=1-bil(numL,.5+qx/2,.5-qy/2,false);if(w>.01)v=P.nglow?v*(1-w)+w:v*(1-w)}}}
    L[j*nx+i]=v}
   L[j*nx+ns]=L[j*nx]}
  for(let p=0;p<P.blur;p++){const o=new Float32Array(nx*ny);
@@ -1544,14 +1713,15 @@ function moonMap(res){
  for(let i=0;i<L.length;i++){let v=(L[i]-.5)*k+.5+P.bri/100;v=Math.min(1,Math.max(0,v));v=Math.pow(v,1/P.gam);if(P.inv)v=1-v;t[i]=P.tmin+(1-v)*dt}
  /* pole row: one value so the top closes cleanly */
  let s0=0;for(let i=0;i<ns;i++)s0+=t[i];for(let i=0;i<nx;i++)t[i]=s0/ns;
- return Object.assign({ns,nr,nx,ny,t,topDown:true},G);
+ if(ball){let g0=0;for(let i=0;i<ns;i++)g0+=g[i];for(let i=0;i<nx;i++)g[i]=g0/ns;for(let j=0;j<ny;j++)g[j*nx+ns]=g[j*nx]}
+ return Object.assign({ns,nr,nx,ny,t,g:ball?g:null,topDown:true},G);
 }
 /* z-up mesh, base plane at z=zc, opening at the bottom */
 function moonMesh(h){
  const{ns,nr,nx,ny,t,R,zc,thMax}=h,N=nx*ny,pos=new Float32Array(2*N*3),uv=new Float32Array(2*N*2);
  for(let j=0;j<ny;j++){const th=thMax*j/nr,st=Math.sin(th),ct=Math.cos(th);
   for(let i=0;i<nx;i++){const v=j*nx+i,lam=2*Math.PI*(i%ns)/ns-Math.PI,dx=st*Math.sin(lam),dy=-st*Math.cos(lam);
-   const ro=P.minside?R:R-P.tmax+t[v],ri=ro-t[v];
+   const ro=(P.minside?R:R-P.tmax+t[v])-(h.g?h.g[v]:0),ri=ro-t[v];
    for(const[k,r]of[[v,ro],[v+N,ri]]){pos[3*k]=dx*r;pos[3*k+1]=dy*r;pos[3*k+2]=j===nr?zc:Math.max(zc,ct*r);uv[2*k]=i/ns;uv[2*k+1]=1-j/nr}}}
  const idx=new Uint32Array(2*(ns*3+(nr-1)*ns*6)+ns*6);let q=0;
  for(let j=0;j<nr;j++)for(let i=0;i<ns;i++){const a=j*nx+i,b=a+1,c=a+nx+1,d=a+nx;
@@ -1612,8 +1782,11 @@ function busy(on){$('busy').style.display=on?'block':'none'}
 $('x-litho').addEventListener('click',()=>{if(isPano())return exportPano('litho');busy(true);setTimeout(()=>{try{const h=heightmap(P.res);download(`${base()}_lithophanie_${h.W}x${h.H}mm.stl`,stl(toPrint(meshTris(lithoMesh(h))),'litho'))}catch(e){msg('Erreur : '+e.message)}busy(false)},30)});
 $('x-box').addEventListener('click',()=>{if(isPano())return exportPano('base');const{W,H}=dims(),f=frameParts(W,H);download(`${base()}_boitier_${P.frame}.stl`,stl(toPrint(boxTris(f.box)),'boitier'))});
 $('x-back').addEventListener('click',()=>{const{W,H}=dims(),f=frameParts(W,H);download(`${base()}_dos.stl`,stl(toPrint(boxTris(f.back)),'dos'))});
-$('x-moon').addEventListener('click',()=>{if(!moonL)return msg('Carte lunaire en cours de chargement…');busy(true);setTimeout(()=>{try{const h=moonMap(P.mres);download(`${P.motif==='photo'?base()+'_':''}lune_${P.D}mm.stl`,stl(moonPrint(meshTris(moonMesh(h)),h.zc),'lune'))}catch(e){msg('Erreur : '+e.message)}busy(false)},30)});
-$('x-socle').addEventListener('click',()=>{download(`socle_lune_${P.D}mm.stl`,stl(socleTris(moonGeo()),'socle'))});
+$('x-moon').addEventListener('click',()=>{if(!moonL&&!isBall())return msg('Carte lunaire en cours de chargement…');busy(true);setTimeout(()=>{try{const h=moonMap(P.mres);download(`${isPh()?base()+'_':''}${isBall()?'ballon'+(P.num.trim()?'_'+P.num.trim().replace(/[^\w]/g,''):''):'lune'}_${P.D}mm.stl`,stl(moonPrint(meshTris(moonMesh(h)),h.zc),'lune'))}catch(e){msg('Erreur : '+e.message)}busy(false)},30)});
+$('x-cut').addEventListener('click',()=>{busy(true);setTimeout(()=>{try{const h=cutMap(P.res);download(`${base()}_silhouette_${h.W.toFixed(0)}mm.stl`,stl(toPrint(meshTris(cutMesh(h))),'silhouette'))}catch(e){msg('Erreur : '+e.message)}busy(false)},30)});
+$('x-foot').addEventListener('click',()=>{const h=cutMap(P.res);download(`${base()}_pied.stl`,stl(footPrint(boxTris(footBoxes(h).boxes)),'pied'))});
+$('x-hoop').addEventListener('click',()=>{download(`panier_filet_${P.D}mm.stl`,stl(hoopPrint(hoopParts(moonGeo()).hoop.slice()),'panier'))});
+$('x-socle').addEventListener('click',()=>{if(isHoop())return download(`cadre_panier_${P.D}mm.stl`,stl(framePrint(hoopParts(moonGeo()).frame.slice()),'cadre'));download(`socle_lune_${P.D}mm.stl`,stl(socleTris(moonGeo()),'socle'))});
 
 /* ---------- 3D ---------- */
 const T3=window.THREE;let VC=[0,0,null],moonObj=null,R,scene,cam,ctl,hemi,dir,glow,halo,U={uTime:{value:0},uRainbow:{value:0}},lithoObj,boxObj,backObj,ledObj,litTex,offTex,lithoMat,frameMat,fitCam=true,lastOuter=[100,80,10];
@@ -1667,10 +1840,10 @@ function clear3D(){
 }
 function thumbFrom(c){const th=$('thumb').getContext('2d');th.fillStyle='#000';th.fillRect(0,0,192,144);const s=Math.min(192/c.width,144/c.height);th.drawImage(c,(192-c.width*s)/2,(144-c.height*s)/2,c.width*s,c.height*s)}
 function rebuildMoon(){
- if(!moonL){$('stat').textContent='Chargement de la carte lunaire…';return}
+ if(!moonL&&!isBall()){$('stat').textContent='Chargement de la carte lunaire…';return}
  const G=moonGeo(),pr=Math.max(P.mres,Math.PI*P.D/360),h=moonMap(pr),m=moonMesh(h);
  const lit=texFrom(h,I=>I),off=texFrom(h,I=>.86+.14*I);
- if(P.motif==='photo')thumbFrom(img);else thumbFrom(lit.c);
+ if(isPh())thumbFrom(img);else thumbFrom(lit.c);
  const sd=socleDims(G);
  lastF={box:[],back:[]};lastHM=null;lastMoon={vol:triVol(meshTris(m)),G,sd,h};
  const fx=(n,d=0)=>n.toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d});
@@ -1678,7 +1851,7 @@ function rebuildMoon(){
  $('s-moon').textContent=`Ø ${P.D} mm · ~${mb(84+50*tri)}`;
  $('s-socle').textContent=P.socle?`Ø ${fx(2*sd.Rs)} × ${fx(sd.H+sd.hc)} mm`:'—';
  $('socle-note').textContent=`Le socle mesure Ø ${fx(2*sd.Rs)} mm. Place intérieure pour la LED : Ø ${fx(2*sd.rin,1)} mm sur ${fx(sd.H)} mm de haut (bougie LED, palet LED à piles ou ruban USB). Encoche de ${sd.nw} mm à l’arrière pour le câble.`;
- $('stat').textContent=`Lampe lune Ø ${P.D} mm, paroi ${P.tmin}–${P.tmax} mm, ouverture Ø ${fx(2*G.a)} mm${P.motif==='photo'?' · photo en médaillon':''}${P.socle?' · socle':''} · glisser pour tourner, molette pour zoomer`;
+ $('stat').textContent=`${isBall()?'Ballon de basket':'Lampe lune'} Ø ${P.D} mm, paroi ${P.tmin}–${P.tmax} mm, ouverture Ø ${fx(2*G.a)} mm${isPh()?' · photo en médaillon':''}${isBall()&&P.num.trim()?` · numéro ${P.num.trim()} ${P.minside?'caché':'visible'}`:''}${isHoop()?' · demi-ballon sur cadre panier':P.socle?' · socle':''} · glisser pour tourner, molette pour zoomer`;
  msg(tri>3e6?'Résolution très fine : le fichier sera lourd. Essayez 0,5 mm ou plus.':'');
  printTab();
  if(!R)return;
@@ -1686,7 +1859,13 @@ function rebuildMoon(){
  if(litTex){litTex.dispose();offTex.dispose()}
  litTex=lit.tx;offTex=off.tx;
  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(m.pos,3));g.setAttribute('uv',new T3.BufferAttribute(m.uv,2));g.setIndex(new T3.BufferAttribute(m.idx,1));g.computeVertexNormals();
- moonObj=new T3.Group();moonObj.rotation.x=-Math.PI/2;moonObj.add(new T3.Mesh(g,lithoMat));
+ moonObj=new T3.Group();
+ if(isHoop()){const hp=hoopParts(G),mk=t=>{const q=new T3.BufferGeometry();q.setAttribute('position',new T3.BufferAttribute(t,3));q.computeVertexNormals();return new T3.Mesh(q,frameMat)};
+  const bm=new T3.Mesh(g,lithoMat);bm.position.set(hp.bx,0,0);moonObj.add(bm,mk(hp.frame),mk(hp.hoop));scene.add(moonObj);applyLook();
+  $('s-socle').textContent=`${hp.Wb.toFixed(0)} × ${hp.Hb.toFixed(0)} mm`;$('s-hoop').textContent=`cercle Ø ${(2*hp.Rr).toFixed(0)} mm`;
+  lastOuter=[hp.Wb,hp.Hb,hp.cz+hp.Rr];VC=[0,0,(hp.cz+hp.Rr)/3];halo.scale.set(hp.Wb*1.8,hp.Hb*2.2,1);halo.position.set(hp.bx,0,-8);glow.position.set(hp.bx,0,P.D*1.2);
+  if(fitCam){view('34');fitCam=false}return}
+ moonObj.rotation.x=-Math.PI/2;moonObj.add(new T3.Mesh(g,lithoMat));
  if(P.socle){const sg=new T3.BufferGeometry();sg.setAttribute('position',new T3.BufferAttribute(socleTris(G),3));sg.computeVertexNormals();const sm=new T3.Mesh(sg,frameMat);sm.position.z=G.zc-sd.H;moonObj.add(sm)}
  scene.add(moonObj);
  applyLook();
@@ -1697,7 +1876,8 @@ function rebuildMoon(){
 }
 let lastMoon=null;
 function rebuild(){
- const wide=isPano();if(!img||(img.sample&&img.wide!==wide))img=wide?sampleWide():sampleImage();
+ const wide=isPano(),kind=P.shape==='cut'?'shoes':wide?'wide':'std';if(!img||(img.sample&&img.kind!==kind)){img=kind==='shoes'?sampleShoes():wide?sampleWide():sampleImage();img.kind=kind}
+ if(P.shape==='cut')return rebuildCut();
  if(P.shape==='moon')return rebuildMoon();
  VC=[0,0,null];lastMoon=null;
  const{W,H}=dims(),pr=Math.max(P.res,Math.max(W,H)/320),h=heightmap(pr),m=isPano()?lithoArcMesh(h):lithoMesh(h);
@@ -1737,6 +1917,7 @@ function rebuild(){
 let lastF=null,lastHM=null,lastPG=null;
 function printTab(){
  if(P.shape==='moon')return lastMoon&&printPieces(moonPieces());
+ if(P.shape==='cut')return lastCut&&printPieces(cutPieces());
  if(!lastF||!lastHM)return;
  const{W,H}=dims(),T=P.tmax,f=lastF,h=lastHM;
  let tsum=0;for(const v of h.t)tsum+=v;const vLitho=tsum/h.t.length*W*H/1000;
@@ -1751,8 +1932,11 @@ function printTab(){
 }
 function moonPieces(){
  const{vol,G,sd}=lastMoon,fx=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:1});
- const pcs=[{n:'Lune',v:vol,m:vol,d:`Ø ${P.D} mm, paroi ${fx(P.tmin)} à ${fx(P.tmax)} mm · PLA blanc`,s:[['Orientation','ouverture vers le bas, posée sur le plateau (fichier déjà orienté)'],['Buse','0,4 mm'],['Hauteur de couche','0,12 à 0,16 mm'],['Parois / remplissage','100 % (paroi pleine)'],['Vitesse','30 à 40 mm/s'],['Température','205 °C buse · 60 °C plateau'],['Ventilation','100 % dès la couche 2'],['Supports','arborescents, « sur le plateau uniquement », sous la moitié basse'],['Bordure (brim)','5 mm conseillés'],['Lumière','LED blanc chaud 2700 K, jamais d’ampoule chaude']]}];
- if(P.socle){const t=socleTris(G),v=triVol(t);pcs.push({n:'Socle',v,m:v*.45,d:`Ø ${fx(2*sd.Rs)} × ${fx(sd.H+sd.hc)} mm · PLA opaque`,s:[['Orientation','collerette vers le haut'],['Hauteur de couche','0,2 mm'],['Parois','3 périmètres'],['Remplissage','15 % gyroïde'],['Supports','aucun (l’encoche fait un pont de 10 mm)'],['Montage',`la collerette entre dans l’ouverture de la lune, LED Ø ${fx(2*sd.rin)} mm maxi`]]})}
+ const pcs=[{n:isBall()?'Ballon':'Lune',v:vol,m:vol,d:`Ø ${P.D} mm, paroi ${fx(P.tmin)} à ${fx(P.tmax)} mm · PLA blanc`,s:[['Orientation','ouverture vers le bas, posée sur le plateau (fichier déjà orienté)'],['Buse','0,4 mm'],['Hauteur de couche','0,12 à 0,16 mm'],['Parois / remplissage','100 % (paroi pleine)'],['Vitesse','30 à 40 mm/s'],['Température','205 °C buse · 60 °C plateau'],['Ventilation','100 % dès la couche 2'],['Supports','arborescents, « sur le plateau uniquement », sous la moitié basse'],['Bordure (brim)','5 mm conseillés'],['Lumière','LED blanc chaud 2700 K, jamais d’ampoule chaude']]}];
+ if(isHoop()){const hp=hoopParts(G),vf=triVol(hp.frame),vh=triVol(hp.hoop);pcs[0].n='Demi-ballon';pcs[0].s[0]=['Orientation','bord plat sur le plateau, dôme vers le haut (fichier déjà orienté)'];pcs[0].s[7]=['Supports','aucun'];
+  pcs.push({n:'Cadre panier',v:vf,m:vf*.6,d:`${hp.Wb.toFixed(0)} × ${hp.Hb.toFixed(0)} × ${(hp.dep+5).toFixed(0)} mm · PLA opaque (noir, bois, blanc)`,s:[['Orientation','fond à plat sur le plateau'],['Hauteur de couche','0,2 mm'],['Parois','3 périmètres'],['Remplissage','20 % gyroïde'],['Supports','aucun'],['Montage',`le demi-ballon s’emboîte sur la collerette ; LED (palet ou ruban USB) glissée par l’ouverture carrée de ${(2*hp.hs).toFixed(0)} mm au dos`]]});
+  pcs.push({n:'Panier et filet',v:vh,m:vh,d:`cercle Ø ${(2*hp.Rr).toFixed(0)} mm · PLA orange ou rouge pour le cercle, blanc pour le filet (changement de couleur à la couche du filet)`,s:[['Orientation','dessus du cercle sur le plateau, filet vers le haut (fichier déjà orienté)'],['Hauteur de couche','0,16 mm'],['Parois / remplissage','100 % (pièces fines)'],['Vitesse','30 mm/s, ventilation 100 %'],['Supports','aucun'],['Bordure (brim)','5 mm'],['Montage','la patte se colle sur la face avant de la traverse droite']]})}
+ else if(P.socle){const t=socleTris(G),v=triVol(t);pcs.push({n:'Socle',v,m:v*.45,d:`Ø ${fx(2*sd.Rs)} × ${fx(sd.H+sd.hc)} mm · PLA opaque`,s:[['Orientation','collerette vers le haut'],['Hauteur de couche','0,2 mm'],['Parois','3 périmètres'],['Remplissage','15 % gyroïde'],['Supports','aucun (l’encoche fait un pont de 10 mm)'],['Montage',`la collerette entre dans l’ouverture de la lune, LED Ø ${fx(2*sd.rin)} mm maxi`]]})}
  return pcs;
 }
 function printPieces(pcs){
