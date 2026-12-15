@@ -154,7 +154,7 @@ window.MOON_JPG='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcG
 {
 const $=id=>document.getElementById(id);
 const KEY='lithophanie-params-v1';
-const P={w:100,h:75,keep:true,tmin:0.8,tmax:3,border:3,res:0.25,bri:0,con:0,gam:1,blur:1,inv:false,frame:'wall',depth:30,wall:2.4,gap:0.3,color:'#f2efe9',shape:'flat',D:120,hole:50,mres:.6,minside:false,motif:'moon',num:'23',nsize:55,nrot:0,nglow:false,btilt:12,bspin:-35,hoop:false,ltext:'',tsize:6,tfont:'sans',tfontName:'',cw:140,thr:18,rim:1.5,tilt:15,foot:true,bar:10,fh:16,psize:70,feather:10,oval:true,prot:0,socle:true,sh:20,mode:'off',temp:'warm',lc:'#ff2d95',dens:1.24,price:22,dia:1.75,arc:120,baseH:22,bed:220};
+const P={w:100,h:75,keep:true,tmin:0.8,tmax:3,border:3,res:0.25,bri:0,con:0,gam:1,blur:1,inv:false,frame:'wall',depth:30,wall:2.4,gap:0.3,color:'#f2efe9',shape:'flat',D:120,hole:50,mres:.6,minside:false,motif:'moon',num:'23',nsize:55,nrot:0,nglow:false,btilt:10,bspin:90,hoop:false,ltext:'',tsize:6,tfont:'sans',tfontName:'',cw:140,thr:18,rim:1.5,tilt:15,foot:true,bar:10,fh:16,psize:70,feather:10,oval:true,prot:0,socle:true,sh:20,mode:'off',temp:'warm',lc:'#ff2d95',dens:1.24,price:22,dia:1.75,arc:120,baseH:22,bed:220};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const isBall=()=>P.motif==='ball'||P.motif==='ballphoto',isPh=()=>P.motif==='photo'||P.motif==='ballphoto';
 const isHoop=()=>P.shape==='moon'&&isBall()&&P.hoop;
@@ -561,8 +561,8 @@ function ballVal(d,R){
  const y1=d[1]*ct-d[2]*st,z1=d[1]*st+d[2]*ct,x2=d[0]*cs-y1*ss,y2=d[0]*ss+y1*cs,q=[x2,y2,z1];
  const as=v=>Math.asin(Math.max(-1,Math.min(1,v)));
  const c1=Math.abs(as(q[2])),c2=Math.abs(as(q[0]));
- /* coutures courbes (ballon 8 panneaux) : une boucle de chaque côté de la couture perpendiculaire, qui coupe l'équateur et longe la couture perpendiculaire en haut et en bas sans la croiser */
- const th=Math.acos(Math.min(1,Math.abs(q[0]))),ps=Math.atan2(q[2],q[1]),T0=1.07,TA=.38,thc=T0-TA*Math.cos(2*ps),dth=2*TA*Math.sin(2*ps)/Math.max(.2,Math.sin(th)),c3=Math.abs(th-thc)/Math.sqrt(1+dth*dth);
+ /* coutures courbes (ballon 8 panneaux) : un ovale sur chaque face, centré entre deux croisements de coutures ; il frôle la couture perpendiculaire à l'équateur et s'en éloigne en haut et en bas */
+ const th=Math.acos(Math.min(1,Math.abs(q[0]))),ps=Math.atan2(q[2],q[1]),T0=1.12,TA=.17,thc=T0+TA*Math.cos(2*ps),dth=-2*TA*Math.sin(2*ps)/Math.max(.2,Math.sin(th)),c3=Math.abs(th-thc)/Math.sqrt(1+dth*dth);
  const sd=Math.min(c1,c2,c3)*R,ws=Math.max(.7,R*.012); /* demi-largeur de couture en mm */
  const X=d[0]*R,Y=d[1]*R,Z=d[2]*R;
  let v=.6+.09*(vnoise(X/1.6,Y/1.6,Z/1.6)-.5)+.05*(vnoise(X/4.5+9,Y/4.5,Z/4.5)-.5);
