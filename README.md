@@ -11,7 +11,7 @@ Outil 100 % navigateur qui transforme une image en lithophanie imprimable en 3D.
 - Cadres : cadre fenêtre, boîte murale (chambre LED, dos amovible), boîte sur socle
 - Lampe lune : sphère creuse au relief lunaire réaliste, ouverture pour LED en bas, photo personnelle en médaillon possible (taille, fondu, position), relief extérieur ou intérieur, socle avec collerette et passage de câble
 - Ballon de basket : sphère avec coutures en creux et grain, numéro caché (1 à 3 caractères) qui n'apparaît qu'allumé, photo en médaillon possible, socle rond ou cadre panier mural (demi-ballon, cercle et filet imprimables)
-- Silhouette sur pied : photo d'un objet sur fond uni (ex. une paire de baskets), détourage automatique, lithophanie découpée au contour avec barre et pied à fente
+- Silhouette détourée : photo d'un objet sur fond uni (ex. une basket), détourage automatique, lithophanie découpée au contour, inclinaison réglable (−60 à 60°), barre et pied à fente en option
 - Panorama courbe : photo panoramique en arc de cercle réglable (20 à 240°), socle imprimable avec rainure et gorge pour ruban LED 5 V, découpe automatique en plusieurs pièces selon la taille du plateau
 - Rendu 3D éteint ou allumé : chaud, neutre, froid, néon de couleur au choix, multicolore animé
 - Export STL : lithophanie, boîtier, dos, lune ou ballon, socle, cadre panier, panier et filet, silhouette, pied (orientés pour l'impression)

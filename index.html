@@ -82,7 +82,7 @@ main{position:relative;background:var(--view);overflow:hidden}
 </style>
 </head>
 <body>
-<header><h1>Générateur de lithophanies</h1><p>Image → relief imprimable, cadre, boîtier lumineux, lampe lune ou ballon, silhouette sur pied, export STL</p></header>
+<header><h1>Générateur de lithophanies</h1><p>Image → relief imprimable, cadre, boîtier lumineux, lampe lune ou ballon, silhouette détourée, export STL</p></header>
 <div class="app">
 <aside>
 <div class="tabs" role="tablist"><button role="tab" id="t-set" aria-selected="true">Réglages</button><button role="tab" id="t-print" aria-selected="false">Impression</button></div>
@@ -101,7 +101,7 @@ main{position:relative;background:var(--view);overflow:hidden}
 <div id="ctl-box"></div>
 <div id="ctl-pano" hidden></div>
 <div class="colors" id="colors" aria-label="Couleur du boîtier"></div></section>
-<section id="sec-cut"><h2>Silhouette sur pied</h2><div id="ctl-cut"></div><p class="note">Prenez la photo sur un fond uni (mur blanc, drap) ou utilisez un PNG détouré : le fond est retiré automatiquement et la lithophanie suit le contour du sujet.</p></section>
+<section id="sec-cut"><h2>Silhouette détourée</h2><div id="ctl-cut"></div><p class="note">Prenez la photo sur un fond uni (mur blanc, drap) ou utilisez un PNG détouré : le fond est retiré automatiquement et la lithophanie suit le contour du sujet.</p></section>
 <section id="sec-socle"><h2>Socle</h2><div id="ctl-socle"></div><p class="note" id="socle-note"></p></section>
 <section><h2>Exporter</h2>
 <div class="exp">
@@ -143,7 +143,7 @@ window.MOON_JPG='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcG
 {
 const $=id=>document.getElementById(id);
 const KEY='lithophanie-params-v1';
-const P={w:100,h:75,keep:true,tmin:0.8,tmax:3,border:3,res:0.25,bri:0,con:0,gam:1,blur:1,inv:false,frame:'wall',depth:30,wall:2.4,gap:0.3,color:'#f2efe9',shape:'flat',D:120,hole:50,mres:.6,minside:false,motif:'moon',num:'23',nsize:55,nrot:0,nglow:false,hoop:false,cw:140,thr:18,rim:1.5,bar:10,fh:16,psize:70,feather:10,oval:true,prot:0,socle:true,sh:20,mode:'off',temp:'warm',lc:'#ff2d95',dens:1.24,price:22,dia:1.75,arc:120,baseH:22,bed:220};
+const P={w:100,h:75,keep:true,tmin:0.8,tmax:3,border:3,res:0.25,bri:0,con:0,gam:1,blur:1,inv:false,frame:'wall',depth:30,wall:2.4,gap:0.3,color:'#f2efe9',shape:'flat',D:120,hole:50,mres:.6,minside:false,motif:'moon',num:'23',nsize:55,nrot:0,nglow:false,hoop:false,cw:140,thr:18,rim:1.5,tilt:15,foot:false,bar:10,fh:16,psize:70,feather:10,oval:true,prot:0,socle:true,sh:20,mode:'off',temp:'warm',lc:'#ff2d95',dens:1.24,price:22,dia:1.75,arc:120,baseH:22,bed:220};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const isBall=()=>P.motif==='ball'||P.motif==='ballphoto',isPh=()=>P.motif==='photo'||P.motif==='ballphoto';
 const isHoop=()=>P.shape==='moon'&&isBall()&&P.hoop;
@@ -159,7 +159,7 @@ const CTRL={
  moon:[{k:'D',l:'Diamètre de la sphère',u:'mm',min:60,max:200,st:1},{k:'hole',l:'Ouverture pour la LED',u:'mm',min:20,max:90,st:1},{k:'mres',l:'Résolution',u:'mm/point',min:.3,max:1.5,st:.05},{k:'minside',l:'Relief à l’intérieur (extérieur lisse)',t:'check'}],
  ball:[{k:'nsize',l:'Hauteur du numéro',u:'°',min:20,max:100,st:1},{k:'nrot',l:'Position du numéro autour du ballon',u:'°',min:-180,max:180,st:5},{k:'nglow',l:'Numéro lumineux (sinon sombre)',t:'check'},{k:'hoop',l:'Cadre panier : demi-ballon mural, panier et filet',t:'check'}],
  photo:[{k:'psize',l:'Taille de la photo',u:'°',min:30,max:150,st:1},{k:'feather',l:'Fondu du bord',u:'°',min:0,max:30,st:1},{k:'prot',l:'Position autour de la lune',u:'°',min:-180,max:180,st:5},{k:'oval',l:'Médaillon ovale',t:'check'}],
- cut:[{k:'cw',l:'Largeur de la silhouette',u:'mm',min:40,max:300,st:1},{k:'thr',l:'Tolérance du fond (détourage)',min:2,max:80,st:1},{k:'rim',l:'Contour plein autour du sujet',u:'mm',min:0,max:6,st:.5},{k:'bar',l:'Barre du bas (entre dans le pied)',u:'mm',min:6,max:25,st:1},{k:'fh',l:'Hauteur du pied',u:'mm',min:10,max:40,st:1}],
+ cut:[{k:'cw',l:'Largeur de la silhouette',u:'mm',min:40,max:300,st:1},{k:'tilt',l:'Inclinaison',u:'°',min:-60,max:60,st:1},{k:'thr',l:'Tolérance du fond (détourage)',min:2,max:80,st:1},{k:'rim',l:'Contour plein autour du sujet',u:'mm',min:0,max:6,st:.5},{k:'foot',l:'Ajouter une barre et un pied à fente',t:'check'},{k:'bar',l:'Barre du bas (entre dans le pied)',u:'mm',min:6,max:25,st:1},{k:'fh',l:'Hauteur du pied',u:'mm',min:10,max:40,st:1}],
  socle:[{k:'socle',l:'Socle avec passage du câble',t:'check'},{k:'sh',l:'Hauteur du socle',u:'mm',min:10,max:60,st:1}],
  box:[{k:'depth',l:'Profondeur de la chambre LED',u:'mm',min:10,max:80,st:1},{k:'wall',l:'Épaisseur des parois',u:'mm',min:1.2,max:5,st:.1},{k:'gap',l:'Jeu d’emboîtement',u:'mm',min:0,max:1,st:.05}]
 };
@@ -172,7 +172,7 @@ const TYPES=[
 ];
 const SHAPES=[
  {id:'flat',n:'Panneau plat',d:'Lithophanie classique, cadre ou boîte',s:'<rect x="30" y="6" width="40" height="32" rx="2" fill="currentColor" opacity=".3"/><rect x="34" y="10" width="32" height="24" fill="#ffd68a" opacity=".8"/>'},
- {id:'cut',n:'Silhouette sur pied',d:'Détourée autour du sujet (ex. une paire de chaussures)',s:'<path d="M22 30 21 14q2-6 9-6l12 5q8 2 13 8l14 3q7 2 7 6H22z" fill="#ffd68a"/><rect x="18" y="33" width="64" height="8" rx="2" fill="currentColor"/>'},
+ {id:'cut',n:'Silhouette détourée',d:'Découpée au contour du sujet (ex. une chaussure), inclinable',s:'<path d="M22 30 21 14q2-6 9-6l12 5q8 2 13 8l14 3q7 2 7 6H22z" fill="#ffd68a"/><rect x="18" y="33" width="64" height="8" rx="2" fill="currentColor"/>'},
  {id:'moon',n:'Lampe sphère',d:'Lune ou ballon de basket, LED par dessous',s:'<rect x="38" y="36" width="24" height="7" rx="2" fill="currentColor"/><circle cx="50" cy="19" r="17" fill="#ffd68a"/><circle cx="43" cy="14" r="4" fill="#d9b06a"/><circle cx="56" cy="23" r="5" fill="#d9b06a"/><circle cx="54" cy="10" r="2.5" fill="#d9b06a"/>'}
 ];
 const MOTIFS=[
@@ -212,7 +212,7 @@ function syncUI(){
  const moon=P.shape==='moon',cut=P.shape==='cut';
  document.querySelectorAll('#shapes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===P.shape));
  document.querySelectorAll('#motifs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===P.motif));
- $('sec-dim').hidden=$('sec-frame').hidden=moon||cut;$('sec-cut').hidden=!cut;$('x-cut').hidden=$('x-foot').hidden=!cut;$('sec-moon').hidden=$('sec-socle').hidden=!moon;
+ $('sec-dim').hidden=$('sec-frame').hidden=moon||cut;$('sec-cut').hidden=!cut;$('x-cut').hidden=!cut;$('x-foot').hidden=!cut||!P.foot;for(const k of['bar','fh'])$('r-'+k).hidden=!P.foot;$('sec-moon').hidden=$('sec-socle').hidden=!moon;
  $('r-border').hidden=moon||cut;$('r-res').hidden=moon;$('r-hole').hidden=isHoop();
  for(const k of['x-litho','x-box','x-back'])$(k).hidden=moon||cut;for(const k of['x-moon','x-socle'])$(k).hidden=!moon;
  $('x-socle').disabled=!P.socle&&!isHoop();$('r-sh').classList.toggle('off',!P.socle);$('x-hoop').hidden=!isHoop();$('x-socle').firstChild.nodeValue=isHoop()?'Cadre.stl ':'Socle.stl ';$('sec-socle').hidden=$('sec-socle').hidden||isHoop();
@@ -267,7 +267,7 @@ function sampleImage(){
  x.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<40;i++){x.fillRect((i*197)%800,(i*83)%180,2,2)}
  c.sample=true;c.wide=false;return c;
 }
-function sampleShoes(){ /* exemple : paire de baskets génériques sur fond blanc */
+function sampleShoes(){ /* exemple : basket générique sur fond blanc */
  const c=document.createElement('canvas');c.width=1000;c.height=560;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,560);
  const shoe=(ox,oy,sc,flip,tone)=>{x.save();x.translate(ox,oy);x.scale(flip?-sc:sc,sc);
   x.fillStyle=tone[0];x.beginPath();x.moveTo(0,185);x.lineTo(0,160);x.lineTo(405,160);x.quadraticCurveTo(430,165,425,190);x.quadraticCurveTo(420,205,400,205);x.lineTo(20,205);x.quadraticCurveTo(0,205,0,185);x.fill();
@@ -276,8 +276,7 @@ function sampleShoes(){ /* exemple : paire de baskets génériques sur fond blan
   x.beginPath();x.moveTo(60,140);x.quadraticCurveTo(170,120,300,128);x.quadraticCurveTo(200,108,90,95);x.closePath();x.fill();
   x.strokeStyle=tone[2];x.lineWidth=7;x.lineCap='round';for(let k=0;k<5;k++){const a=125+k*26,b=70+k*10;x.beginPath();x.moveTo(a,b);x.lineTo(a+30,b+16);x.stroke()}
   x.fillStyle=tone[0];x.beginPath();x.ellipse(40,60,16,30,0,0,7);x.fill();x.restore()};
- shoe(540,110,.95,false,['#1e1e1e','#5c5c62','#f2f2f2']);
- shoe(440,175,1.02,false,['#3a3a3a','#7d7d82','#e6e6e6']);
+ shoe(280,150,1.02,false,['#2a2a2a','#6d6d72','#ececec']);
  c.sample=true;return c;
 }
 function loadFile(f){
@@ -546,12 +545,17 @@ function numberMap(txt){
  return grayOf(c,512);
 }
 /* ---------- silhouette sur pied ---------- */
-function subjMask(img,sx,sy,sw,sh,w,h){
+function borderColor(src){ /* couleur moyenne du bord de la photo d'origine */
+ const w=Math.min(300,src.width),h=Math.max(2,Math.round(w*src.height/src.width)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+ let r=0,g=0,b=0,n=0;const acc=i=>{if(d[4*i+3]>128){r+=d[4*i];g+=d[4*i+1];b+=d[4*i+2];n++}};for(let i=0;i<w;i++){acc(i);acc((h-1)*w+i)}for(let j=0;j<h;j++){acc(j*w);acc(j*w+w-1)}
+ return n?[r/n,g/n,b/n]:[255,255,255];
+}
+function subjMask(img,sx,sy,sw,sh,w,h,bc){
  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(img,sx,sy,sw,sh,0,0,w,h);
  const d=x.getImageData(0,0,w,h).data,N=w*h,L=new Float32Array(N),M=new Uint8Array(N).fill(1);
  let r=0,g=0,b=0,n=0;const acc=i=>{if(d[4*i+3]>128){r+=d[4*i];g+=d[4*i+1];b+=d[4*i+2];n++}};
  for(let i=0;i<w;i++){acc(i);acc((h-1)*w+i)}for(let j=0;j<h;j++){acc(j*w);acc(j*w+w-1)}
- if(n){r/=n;g/=n;b/=n}const T=P.thr*4.4;
+ if(bc){[r,g,b]=bc}else if(n){r/=n;g/=n;b/=n}const T=P.thr*4.4;
  const bgl=i=>d[4*i+3]<128||Math.hypot(d[4*i]-r,d[4*i+1]-g,d[4*i+2]-b)<T;
  const st=[];const push=i=>{if(M[i]&&bgl(i)){M[i]=0;st.push(i)}};
  for(let i=0;i<w;i++){push(i);push((h-1)*w+i)}for(let j=0;j<h;j++){push(j*w);push(j*w+w-1)}
@@ -559,16 +563,24 @@ function subjMask(img,sx,sy,sw,sh,w,h){
  for(let i=0;i<N;i++){const a=d[4*i+3]/255,l=(.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2])/255;L[i]=l*a+(1-a)}
  return{L,M};
 }
-function cutMap(res){
- const w1=Math.min(400,img.width),h1=Math.max(2,Math.round(w1*img.height/img.width)),M1=subjMask(img,0,0,img.width,img.height,w1,h1).M;
+let rotC=null;
+function rotImg(){ /* image tournée de P.tilt degrés (sens horaire), coins transparents */
+ if(rotC&&rotC.src===img&&rotC.a===P.tilt)return rotC.c;
+ const a=P.tilt*Math.PI/180,s0=Math.min(1,1600/Math.max(img.width,img.height)),w=img.width*s0,h=img.height*s0,W=Math.ceil(Math.abs(w*Math.cos(a))+Math.abs(h*Math.sin(a)))+4,H=Math.ceil(Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a)))+4;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.translate(W/2,H/2);x.rotate(a);x.drawImage(img,-w/2,-h/2,w,h);
+ rotC={src:img,a:P.tilt,c};return c;
+}
+function cutMap(res){return cutMapR(res,rotImg(),borderColor(img))}
+function cutMapR(res,img,bc){
+ const w1=Math.min(400,img.width),h1=Math.max(2,Math.round(w1*img.height/img.width)),M1=subjMask(img,0,0,img.width,img.height,w1,h1,bc).M;
  let x0=w1,x1=-1,y0=h1,y1=-1;for(let j=0;j<h1;j++)for(let i=0;i<w1;i++)if(M1[j*w1+i]){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
  if(x1<0){x0=0;y0=0;x1=w1-1;y1=h1-1}
  x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(w1-1,x1+2);y1=Math.min(h1-1,y1+2);
  const kx=img.width/w1,ky=img.height/h1,sx=x0*kx,sy=y0*ky,sw=(x1-x0+1)*kx,sh=(y1-y0+1)*ky;
- const cw=Math.max(8,Math.round(P.cw/res)),ch=Math.max(8,Math.round(cw*sh/sw)),{L,M}=subjMask(img,sx,sy,sw,sh,cw,ch);
+ const cw=Math.max(8,Math.round(P.cw/res)),ch=Math.max(8,Math.round(cw*sh/sw)),{L,M}=subjMask(img,sx,sy,sw,sh,cw,ch,bc);
  const k=1+P.con/50,dt=P.tmax-P.tmin;
  let low=-1;for(let j=ch-1;j>=0&&low<0;j--)for(let i=0;i<cw;i++)if(M[j*cw+i]){low=j;break}if(low<0)low=ch-1;
- const mr=Math.ceil(P.rim/res)+1,br=Math.max(3,Math.round(P.bar/res)),ov=Math.max(1,Math.round(1.5/res)),b0=br-ov;
+ const mr=Math.ceil(P.rim/res)+1,br=P.foot?Math.max(3,Math.round(P.bar/res)):0,ov=Math.max(1,Math.round(1.5/res)),b0=P.foot?br-ov:mr;
  const nx=cw+2*mr,ny=b0+low+1+mr,t=new Float32Array(nx*ny).fill(P.tmax),m=new Uint8Array(nx*ny);
  for(let j=0;j<=low;j++)for(let i=0;i<cw;i++)if(M[j*cw+i]){let v=(L[j*cw+i]-.5)*k+.5+P.bri/100;v=Math.min(1,Math.max(0,v));v=Math.pow(v,1/P.gam);if(P.inv)v=1-v;const q=(b0+low-j)*nx+i+mr;m[q]=2;t[q]=P.tmin+(1-v)*dt}
  if(P.blur){for(let p=0;p<P.blur;p++){const o=t.slice();for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const q=j*nx+i;if(m[q]!==2)continue;let s=0,n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const r=q+dj*nx+di;if(m[r]===2){s+=t[r];n++}}o[q]=s/n}t.set(o)}}
@@ -577,9 +589,9 @@ function cutMap(res){
   if(!hit&&diag)hit=(i>0&&j>0&&m[q-nx-1])||(i<nx-1&&j>0&&m[q-nx+1])||(i>0&&j<ny-1&&m[q+nx-1])||(i<nx-1&&j<ny-1&&m[q+nx+1]);
   if(hit)o[q]=1}m.set(o)}
  let xa=nx,xb=-1;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(m[j*nx+i]){if(i<xa)xa=i;if(i>xb)xb=i}
- for(let j=0;j<br;j++)for(let i=xa;i<=xb;i++){const q=j*nx+i;if(!m[q])m[q]=1;t[q]=P.tmax}
+ if(P.foot){for(let j=0;j<br;j++)for(let i=xa;i<=xb;i++){const q=j*nx+i;if(!m[q])m[q]=1;t[q]=P.tmax}
  /* parties qui flottent au-dessus de la barre : colonne pleine jusqu'à la barre */
- for(let i=xa;i<=xb;i++){let j=br;while(j<ny&&!m[j*nx+i])j++;if(j<ny)for(let jj=br;jj<j;jj++)m[jj*nx+i]=1}
+ for(let i=xa;i<=xb;i++){let j=br;while(j<ny&&!m[j*nx+i])j++;if(j<ny)for(let jj=br;jj<j;jj++)m[jj*nx+i]=1}}
  for(let q=0;q<nx*ny;q++)if(m[q]===1)t[q]=P.tmax;
  return{nx,ny,sx:res,sy:res,W:(nx-1)*res,H:(ny-1)*res,t,m,xa,xb,br};
 }
@@ -606,17 +618,17 @@ function footPrint(t){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
  for(let i=0;i<t.length;i+=3){t[i]-=(mn[0]+mx[0])/2;t[i+1]-=(mn[1]+mx[1])/2;t[i+2]-=mn[2]}return t}
 let lastCut=null;
 function rebuildCut(){
- const pr=Math.max(P.res,P.cw/320),h=cutMap(pr),m=cutMesh(h),fb=footBoxes(h);
- const lit=texFrom(h,I=>I),off=texFrom(h,I=>.86+.14*I);thumbFrom(img);
- const bt=boxTris(fb.boxes);lastCut={vol:triVol(meshTris(m)),fvol:triVol(bt),h,fb};lastF=null;lastHM=null;lastMoon=null;
+ const pr=Math.max(P.res,P.cw/320),h=cutMap(pr),m=cutMesh(h),fb=P.foot?footBoxes(h):{boxes:[],L:h.W,D:P.tmax,fh:0,sd:0};
+ const lit=texFrom(h,I=>I),off=texFrom(h,I=>.86+.14*I);thumbFrom(rotImg());
+ const bt=boxTris(fb.boxes);lastCut={vol:triVol(meshTris(m)),fvol:P.foot?triVol(bt):0,h,fb};lastF=null;lastHM=null;lastMoon=null;
  const f0=v=>v.toFixed(0),nc=Math.round(h.W/P.res)*Math.round(h.H/P.res);
  $('s-cut').textContent=`${f0(h.W)} × ${f0(h.H)} × ${P.tmax} mm · ~${mb(84+50*nc*2.3)}`;$('s-foot').textContent=`${f0(fb.L)} × ${f0(fb.D)} × ${f0(fb.fh)} mm`;
- $('stat').textContent=`Silhouette ${f0(h.W)} × ${f0(h.H)} mm, ${P.tmin}–${P.tmax} mm · pied ${f0(fb.L)} × ${f0(fb.D)} mm, fente ${f0(fb.sd)} mm · glisser pour tourner, molette pour zoomer`;
+ $('stat').textContent=`Silhouette ${f0(h.W)} × ${f0(h.H)} mm, ${P.tmin}–${P.tmax} mm, inclinée de ${P.tilt}°${P.foot?` · pied ${f0(fb.L)} × ${f0(fb.D)} mm, fente ${f0(fb.sd)} mm`:' · sans pied'} · glisser pour tourner, molette pour zoomer`;
  msg('');printTab();
  if(!R)return;
  clear3D();if(litTex){litTex.dispose();offTex.dispose()}litTex=lit.tx;offTex=off.tx;
  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(m.pos,3));g.setAttribute('uv',new T3.BufferAttribute(m.uv,2));g.setIndex(new T3.BufferAttribute(m.idx,1));g.computeVertexNormals();
- lithoObj=new T3.Mesh(g,lithoMat);scene.add(lithoObj);boxObj=boxMesh(fb.boxes);scene.add(boxObj);applyLook();
+ lithoObj=new T3.Mesh(g,lithoMat);scene.add(lithoObj);if(P.foot){boxObj=boxMesh(fb.boxes);scene.add(boxObj)}applyLook();
  VC=[0,(-fb.fh+fb.sd)/2,-P.tmax/2];lastOuter=[fb.L,h.H+fb.fh-fb.sd,fb.D];
  halo.scale.set(h.W*2.4,h.H*2.6,1);halo.position.set(0,0,-fb.D/2-4);glow.position.set(0,0,Math.max(h.W,h.H)*.9);
  if(fitCam){view('34');fitCam=false}
@@ -624,7 +636,7 @@ function rebuildCut(){
 function cutPieces(){
  const{vol,fvol,h,fb}=lastCut,f0=v=>v.toFixed(0);
  return[{n:'Silhouette',v:vol,m:vol,d:`${f0(h.W)} × ${f0(h.H)} × ${P.tmax} mm · PLA blanc`,s:[['Orientation','face plate sur le plateau'],['Buse','0,4 mm'],['Hauteur de couche','0,12 mm'],['Parois / remplissage','100 % (ou 10 parois)'],['Vitesse','30 à 40 mm/s'],['Température','205 °C buse · 60 °C plateau'],['Supports','aucun'],['Bordure (brim)','3 mm conseillés : contour découpé']]},
-  {n:'Pied',v:fvol,m:fvol*.55,d:`${f0(fb.L)} × ${f0(fb.D)} × ${f0(fb.fh)} mm · PLA opaque`,s:[['Orientation','dessous sur le plateau, fente vers le haut (fichier déjà orienté)'],['Hauteur de couche','0,2 mm'],['Parois','3 périmètres'],['Remplissage','20 % gyroïde'],['Supports','aucun'],['Fente',`${(P.tmax+2*P.gap).toFixed(1)} mm de large, ${f0(fb.sd)} mm de profondeur`],['Lumière','posez une bougie LED ou un palet LED derrière la silhouette']]}];
+  ...(P.foot?[{n:'Pied',v:fvol,m:fvol*.55,d:`${f0(fb.L)} × ${f0(fb.D)} × ${f0(fb.fh)} mm · PLA opaque`,s:[['Orientation','dessous sur le plateau, fente vers le haut (fichier déjà orienté)'],['Hauteur de couche','0,2 mm'],['Parois','3 périmètres'],['Remplissage','20 % gyroïde'],['Supports','aucun'],['Fente',`${(P.tmax+2*P.gap).toFixed(1)} mm de large, ${f0(fb.sd)} mm de profondeur`],['Lumière','posez une bougie LED ou un palet LED derrière la silhouette']]}]:[])];
 }
 function moonGeo(){
  const R=P.D/2,Rref=R-P.tmax,a=isHoop()?Rref:Math.min(P.hole/2,Rref*.8),zc=-Math.sqrt(Rref*Rref-a*a),thMax=Math.PI-Math.asin(a/Rref);
