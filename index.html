@@ -122,6 +122,7 @@ main{position:relative;background:var(--view);overflow:hidden}
 <button id="x-foot">Socle.stl <span id="s-foot"></span></button>
 <button id="x-hoop">Panier.stl <span id="s-hoop"></span></button>
 <button id="x-caisson">Caisson LED.stl <span id="s-caisson"></span></button>
+<button id="x-plate">Plateau complet.stl <span>toutes les pièces, une impression</span></button>
 <button id="x-notice" class="notice">Notice de montage (PDF) <span>photos, étapes, réglages</span></button>
 </div>
 <p class="note" id="msg"></p>
@@ -154,7 +155,7 @@ window.MOON_JPG='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcG
 {
 const $=id=>document.getElementById(id);
 const KEY='lithophanie-params-v1';
-const P={w:100,h:75,keep:true,tmin:0.8,tmax:3,border:3,res:0.25,bri:0,con:0,gam:1,blur:1,inv:false,frame:'wall',depth:30,wall:2.4,gap:0.3,color:'#f2efe9',shape:'flat',D:120,hole:50,mres:.6,minside:false,motif:'moon',num:'23',nsize:55,nrot:0,nglow:false,btilt:10,bspin:90,hoop:false,ltext:'',tsize:6,tfont:'sans',tfontName:'',cw:140,thr:18,rim:1.5,tilt:15,foot:true,bar:10,fh:16,psize:70,feather:10,oval:true,prot:0,socle:true,sh:20,mode:'off',temp:'warm',lc:'#ff2d95',dens:1.24,price:22,dia:1.75,arc:120,baseH:22,bed:220};
+const P={w:100,h:75,keep:true,tmin:0.8,tmax:3,border:3,res:0.25,bri:0,con:0,gam:1,blur:1,inv:false,frame:'wall',depth:30,wall:2.4,gap:0.3,color:'#f2efe9',shape:'flat',D:120,hole:50,mres:.6,minside:false,motif:'moon',num:'23',nsize:55,nrot:0,nglow:false,btilt:10,bspin:90,hoop:false,mono:true,ltext:'',tsize:6,tfont:'sans',tfontName:'',cw:140,thr:18,rim:1.5,tilt:15,foot:true,bar:10,fh:16,psize:70,feather:10,oval:true,prot:0,socle:true,sh:20,mode:'off',temp:'warm',lc:'#ff2d95',dens:1.24,price:22,dia:1.75,arc:120,baseH:22,bed:220};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const isBall=()=>P.motif==='ball'||P.motif==='ballphoto',isPh=()=>P.motif==='photo'||P.motif==='ballphoto';
 const isHoop=()=>P.shape==='moon'&&isBall()&&P.hoop;
@@ -173,7 +174,7 @@ const CTRL={
  cut:[{k:'cw',l:'Largeur de la silhouette',u:'mm',min:40,max:300,st:1},{k:'tilt',l:'Inclinaison',u:'°',min:-60,max:60,st:1},{k:'thr',l:'Tolérance du fond (détourage)',min:2,max:80,st:1},{k:'rim',l:'Contour plein autour du sujet',u:'mm',min:0,max:6,st:.5},{k:'foot',l:'Socle lumineux (fente, gorge pour ruban LED, chambre derrière la silhouette)',t:'check'},{k:'bar',l:'Barre du bas (entre dans le socle)',u:'mm',min:6,max:25,st:1},{k:'fh',l:'Hauteur du socle',u:'mm',min:10,max:40,st:1}],
  socle:[{k:'socle',l:'Socle avec passage du câble',t:'check'},{k:'sh',l:'Hauteur du socle',u:'mm',min:10,max:60,st:1}],
  txt:[{k:'tsize',l:'Hauteur des lettres',u:'mm',min:3,max:20,st:.5}],
- box:[{k:'depth',l:'Profondeur de la chambre LED',u:'mm',min:10,max:80,st:1},{k:'wall',l:'Épaisseur des parois',u:'mm',min:1.2,max:5,st:.1},{k:'gap',l:'Jeu d’emboîtement',u:'mm',min:0,max:1,st:.05}]
+ box:[{k:'mono',l:'Dos intégré au boîtier (une seule pièce, imprimée dos sur le plateau)',t:'check'},{k:'depth',l:'Profondeur de la chambre LED',u:'mm',min:10,max:80,st:1},{k:'wall',l:'Épaisseur des parois',u:'mm',min:1.2,max:5,st:.1},{k:'gap',l:'Jeu d’emboîtement',u:'mm',min:0,max:1,st:.05}]
 };
 const TYPES=[
  {id:'none',n:'Aucun',d:'Lithophanie seule',s:'<rect x="30" y="6" width="40" height="32" rx="1" fill="currentColor" opacity=".25"/>'},
@@ -220,16 +221,16 @@ function syncUI(){
  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===P.mode));
  document.querySelectorAll('#temp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===P.temp));
  $('lc').value=P.lc;$('dia').value=String(P.dia);
- $('x-back').disabled=!boxy;$('x-box').disabled=P.frame==='none';
+ $('x-back').disabled=!boxy||P.mono;$('x-box').disabled=P.frame==='none';
  const moon=P.shape==='moon',cut=P.shape==='cut';
  document.querySelectorAll('#shapes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===P.shape));
  document.querySelectorAll('#motifs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===P.motif));
  $('sec-dim').hidden=$('sec-frame').hidden=moon||cut;$('sec-cut').hidden=!cut;$('x-cut').hidden=!cut;$('x-foot').hidden=!cut||!P.foot;for(const k of['bar','fh'])$('r-'+k).hidden=!P.foot;$('sec-moon').hidden=$('sec-socle').hidden=!moon;
  $('r-border').hidden=moon||cut;$('r-res').hidden=moon;$('r-hole').hidden=isHoop();
- for(const k of['x-litho','x-box','x-back'])$(k).hidden=moon||cut;for(const k of['x-moon','x-socle'])$(k).hidden=!moon;
+ for(const k of['x-litho','x-box','x-back'])$(k).hidden=moon||cut;if(boxy&&P.mono)$('x-back').hidden=true;for(const k of['x-moon','x-socle'])$(k).hidden=!moon;
  $('x-socle').disabled=!P.socle&&!isHoop();$('r-sh').classList.toggle('off',!P.socle);$('x-hoop').hidden=!isHoop();$('x-socle').firstChild.nodeValue=isHoop()?'Cadre.stl ':'Socle.stl ';$('sec-socle').hidden=$('sec-socle').hidden||isHoop();
  for(const k of['psize','feather','prot'])$('r-'+k).classList.toggle('off',!isPh());$('r-prot').hidden=isBall();$('r-nsize').classList.toggle('off',isPh());$('i-nglow').closest('label').classList.toggle('off',isPh());$('r-num').classList.toggle('off',isPh());
- $('sec-ball').hidden=!isBall();$('ltext').value=P.ltext;$('r-tsize').classList.toggle('off',!P.ltext.trim());textUI();$('num').value=P.num;$('x-moon').firstChild.nodeValue=isBall()?(isHoop()?'Demi-ballon.stl ':'Ballon.stl '):'Lune.stl ';
+ $('sec-ball').hidden=!isBall();$('x-plate').hidden=isPano()||(P.shape==='flat'&&P.frame==='none')||(P.shape==='moon'&&!P.socle&&!isHoop())||(P.shape==='cut'&&!P.foot);$('ltext').value=P.ltext;$('r-tsize').classList.toggle('off',!P.ltext.trim());textUI();$('num').value=P.num;$('x-moon').firstChild.nodeValue=isBall()?(isHoop()?'Demi-ballon.stl ':'Ballon.stl '):'Lune.stl ';
  (isHoop()?$('sec-moon'):moon?$('sec-socle'):cut?$('sec-cut'):$('sec-frame')).insertBefore($('colors'),moon&&!isHoop()?$('socle-note'):null);
  $('colors').setAttribute('aria-label',moon?'Couleur du socle':'Couleur du boîtier');
  $('img-h').textContent=moon?'Photo et réglages du relief':'Image';
@@ -416,15 +417,21 @@ function frameParts(W,H){
  if(P.frame==='window'){outer=[2*Xo,2*Yo,c+f-z1];return{box,back,outer}}
  const D=Math.max(10,P.depth),zB=z1-D,ix=Xo-w,iy=Yo-w,g=.25,led=1.5;
  box.push(...plate(-Xo,Xo,-Yo,Yo,zB,z1,[{x0:-ix,x1:ix,y0:-iy,y1:iy}]));
- box.push(...plate(-ix,ix,-iy,iy,zB+2,zB+3.2,[{x0:-ix+led,x1:ix-led,y0:-iy+led,y1:iy-led}]));
+ const mono=P.mono;
+ if(!mono)box.push(...plate(-ix,ix,-iy,iy,zB+2,zB+3.2,[{x0:-ix+led,x1:ix-led,y0:-iy+led,y1:iy-led}]));
  const holes=[{x0:-5,x1:5,y0:-iy+4,y1:-iy+10}];
  if(P.frame==='wall'){const hx=Math.min(ix*.55,ix-10);for(const s of[-1,1])holes.push({x0:s*hx-2.5,x1:s*hx+2.5,y0:iy-15,y1:iy-9})}
- back.push(...plate(-ix+g,ix-g,-iy+g,iy-g,zB,zB+2,holes));
+ /* dos intégré : plaque pleine soudée aux parois (accès LED par la fenêtre avant, lithophanie retirée) */
+ if(mono)box.push(...plate(-ix,ix,-iy,iy,zB,zB+2,holes));else back.push(...plate(-ix+g,ix-g,-iy+g,iy-g,zB,zB+2,holes));
  let yb=-Yo,zF=c+f,zK=zB;
- if(P.frame==='stand'){box.push([-Xo-6,Xo+6,-Yo-8,-Yo,zB-12,c+f]);yb=-Yo-8;zK-=12}
+ if(P.frame==='stand'){const zs=mono?zB:zB-12;box.push([-Xo-6,Xo+6,-Yo-8,-Yo,zs,c+f]);yb=-Yo-8;zK=zs}
  outer=[2*Xo+(P.frame==='stand'?12:0),Yo-yb,zF-zK];
  return{box,back,outer};
 }
+function boxPrint(t){ /* boîtier monobloc : dos sur le plateau ; sinon face avant sur le plateau */
+ if(!(P.mono&&(P.frame==='wall'||P.frame==='stand')))return toPrint(t);
+ let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<t.length;i+=3)for(let a=0;a<3;a++){const v=t[i+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}
+ for(let i=0;i<t.length;i+=3){t[i]-=(mn[0]+mx[0])/2;t[i+1]-=(mn[1]+mx[1])/2;t[i+2]-=mn[2]}return t}
 function boxTris(boxes){
  const out=new Float32Array(boxes.length*108);let q=0;
  const quad=(a,b,c,d)=>{for(const v of[a,b,c,a,c,d]){out[q++]=v[0];out[q++]=v[1];out[q++]=v[2]}};
@@ -857,11 +864,34 @@ const base=()=>(imgName.replace(/\.[^.]+$/,'').replace(/[^\w\-]+/g,'_').slice(0,
 const mb=n=>n>1e6?(n/1e6).toFixed(1)+' Mo':Math.round(n/1e3)+' ko';
 function busy(on){$('busy').style.display=on?'block':'none'}
 $('x-litho').addEventListener('click',()=>{if(isPano())return exportPano('litho');busy(true);setTimeout(()=>{try{const h=heightmap(P.res);download(`${base()}_lithophanie_${h.W}x${h.H}mm.stl`,stl(toPrint(meshTris(lithoMesh(h))),'litho'))}catch(e){msg('Erreur : '+e.message)}busy(false)},30)});
-$('x-box').addEventListener('click',()=>{if(isPano())return exportPano('base');const{W,H}=dims(),f=frameParts(W,H);download(`${base()}_boitier_${P.frame}.stl`,stl(toPrint(boxTris(f.box)),'boitier'))});
+$('x-box').addEventListener('click',()=>{if(isPano())return exportPano('base');const{W,H}=dims(),f=frameParts(W,H);download(`${base()}_boitier_${P.frame}.stl`,stl(boxPrint(boxTris(f.box)),'boitier'))});
 $('x-back').addEventListener('click',()=>{const{W,H}=dims(),f=frameParts(W,H);download(`${base()}_dos.stl`,stl(toPrint(boxTris(f.back)),'dos'))});
 $('x-moon').addEventListener('click',()=>{if(!moonL&&!isBall())return msg('Carte lunaire en cours de chargement…');busy(true);setTimeout(()=>{try{const h=moonMap(P.mres);download(`${isPh()?base()+'_':''}${isBall()?'ballon'+(P.num.trim()?'_'+P.num.trim().replace(/[^\w]/g,''):''):'lune'}_${P.D}mm.stl`,stl(moonPrint(meshTris(moonMesh(h)),h.zc),'lune'))}catch(e){msg('Erreur : '+e.message)}busy(false)},30)});
 $('x-cut').addEventListener('click',()=>{busy(true);setTimeout(()=>{try{const h=cutMap(P.res);download(`${base()}_silhouette_${h.W.toFixed(0)}mm.stl`,stl(toPrint(meshTris(cutMesh(h))),'silhouette'))}catch(e){msg('Erreur : '+e.message)}busy(false)},30)});
 $('x-foot').addEventListener('click',()=>{const h=cutMap(P.res);download(`${base()}_socle_lumineux.stl`,stl(footPrint(boxTris(footBoxes(h).boxes)),'pied'))});
+/* ---------- plateau complet : toutes les pièces du modèle dans un seul STL, rangées pour une seule impression ---------- */
+function platePieces(){
+ const L=[];
+ if(P.shape==='moon'){const h=moonMap(P.mres),G=moonGeo();L.push(['sphère',moonPrint(meshTris(moonMesh(h)),h.zc)]);
+  if(isHoop()){const hp=hoopParts(G);L.push(['cadre',framePrint(hp.frame.slice())],['panier',hoopPrint(hp.hoop.slice())]);if(hp.box)L.push(['caisson',framePrint(Float32Array.from(hp.box))])}
+  else if(P.socle)L.push(['socle',socleTris(G)])}
+ else if(P.shape==='cut'){const h=cutMap(P.res);L.push(['silhouette',toPrint(meshTris(cutMesh(h)))]);if(P.foot)L.push(['socle',footPrint(boxTris(footBoxes(h).boxes))])}
+ else{const h=heightmap(P.res),{W,H}=dims(),f=frameParts(W,H);L.push(['lithophanie',toPrint(meshTris(lithoMesh(h)))]);if(f.box.length)L.push(['boîtier',boxPrint(boxTris(f.box))]);if(f.back.length)L.push(['dos',toPrint(boxTris(f.back))])}
+ return L;
+}
+function packPlate(L,bed,gap){ /* rangement en étagères, pièces posées à z=0 ; renvoie un seul tableau de triangles */
+ const it=L.map(([n,t])=>{let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<t.length;i+=3)for(let a=0;a<3;a++){const v=t[i+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}
+  return{n,t,mn,w:mx[0]-mn[0],d:mx[1]-mn[1]}}).sort((a,b)=>b.d-a.d);
+ let x=0,y=0,row=0,W=0;for(const p of it){if(x>0&&x+p.w>bed){x=0;y+=row+gap;row=0}p.x=x;p.y=y;x+=p.w+gap;row=Math.max(row,p.d);W=Math.max(W,x-gap)}
+ const D=y+row,ox=-W/2,oy=-D/2,n=it.reduce((s,p)=>s+p.t.length,0),out=new Float32Array(n);let q=0;
+ for(const p of it)for(let i=0;i<p.t.length;i+=3){out[q++]=p.t[i]-p.mn[0]+p.x+ox;out[q++]=p.t[i+1]-p.mn[1]+p.y+oy;out[q++]=p.t[i+2]-p.mn[2]}
+ return{tris:out,W,D,fits:W<=bed&&D<=bed,n:it.length};
+}
+$('x-plate').addEventListener('click',()=>{if(P.shape==='moon'&&!moonL&&!isBall())return msg('Carte lunaire en cours de chargement…');busy(true);setTimeout(()=>{try{
+ const bed=220,r=packPlate(platePieces(),bed,8),nm=P.shape==='moon'?(isBall()?'ballon':'lune'):P.shape==='cut'?'silhouette':base()+'_'+P.frame;
+ download(`${nm}_plateau_complet.stl`,stl(r.tris,'plateau'));
+ setTimeout(()=>msg(r.fits?`${r.n} pièces sur un plateau de ${Math.round(r.W)} × ${Math.round(r.D)} mm : une seule impression, avec les réglages de la pièce la plus exigeante (couches fines de la lithophanie).`:`Attention : les ${r.n} pièces occupent ${Math.round(r.W)} × ${Math.round(r.D)} mm, plus que le plateau de 220 mm. Exportez les pièces une par une ou réduisez la taille.`),400);
+ }catch(e){msg('Erreur : '+e.message)}busy(false)},30)});
 $('x-caisson').addEventListener('click',()=>{const hp=hoopParts(moonGeo());if(hp.box)download(`caisson_led_${P.D}mm.stl`,stl(framePrint(Float32Array.from(hp.box)),'caisson'))});
 $('x-hoop').addEventListener('click',()=>{download(`panier_filet_${P.D}mm.stl`,stl(hoopPrint(hoopParts(moonGeo()).hoop.slice()),'panier'))});
 $('x-socle').addEventListener('click',()=>{if(isHoop())return download(`cadre_panier_${P.D}mm.stl`,stl(framePrint(hoopParts(moonGeo()).frame.slice()),'cadre'));download(`socle_lune_${P.D}mm.stl`,stl(socleTris(moonGeo()),'socle'))});
@@ -1014,6 +1044,7 @@ function printTab(){
  const per=Math.max(2,Math.ceil(P.wall/.45));
  let pcs=[{n:'Lithophanie',v:vLitho,m:vLitho,d:`${W} × ${H} × ${T} mm · PLA blanc`,s:[['Orientation','face plate sur le plateau'],['Buse','0,4 mm'],['Hauteur de couche','0,12 mm (0,1 à 0,16)'],['Première couche','0,2 mm'],['Parois / remplissage','100 % (ou 10 parois)'],['Vitesse','30 à 40 mm/s'],['Température','205 °C buse · 60 °C plateau'],['Ventilation','100 % dès la couche 2'],['Supports','aucun'],['Bordure (brim)','non (5 mm si impression debout)']]}];
  if(f.box.length)pcs.push({n:'Boîtier',v:vol(f.box),m:eff(f.box,.15),d:`${f.outer.map(v=>v.toFixed(0)).join(' × ')} mm · PLA opaque (noir, bois, couleur)`,s:[['Orientation','face avant sur le plateau'],['Hauteur de couche','0,2 mm'],['Parois',`${per} périmètres (paroi ${P.wall} mm)`],['Remplissage','15 % gyroïde'],['Dessus / dessous','4 couches'],['Vitesse','50 à 60 mm/s'],['Température','210 °C buse · 60 °C plateau'],['Supports','aucun : la lèvre arrière fait un pont court'],['Contrôle',`jeu ${P.gap} mm : lithophanie glissée par le haut`]]});
+ if(f.box.length&&P.mono&&(P.frame==='wall'||P.frame==='stand')){const bp=pcs[pcs.length-1];bp.n='Boîtier avec dos intégré';bp.s=bp.s.map(([k,v])=>k==='Orientation'?[k,'dos sur le plateau, fenêtre vers le haut (fichier déjà orienté)']:k==='Supports'?[k,'aucun : les rebords de la fenêtre avancent d’environ 3 mm en porte-à-faux']:[k,v]);bp.s.push(['LED','ruban collé au fond par la fenêtre avant, avant de glisser la lithophanie ; câble par le trou du bas'])}
  if(f.back.length)pcs.push({n:'Dos',v:vol(f.back),m:vol(f.back),d:'Plaque 2 mm · même PLA que le boîtier',s:[['Orientation','à plat'],['Hauteur de couche','0,2 mm'],['Remplissage','100 % (plaque fine)'],['Vitesse','50 à 60 mm/s'],['Supports','aucun'],['Montage','emboîté à l’arrière, une goutte de colle si murale']]});
  if(lastPG)pcs=panoPrint(lastPG,vLitho,W,H);
  printPieces(pcs);
@@ -1062,11 +1093,12 @@ function modelInfo(){
   T.mat=['PLA blanc pour le panorama','PLA opaque pour le socle',`Ruban LED USB 5 V blanc chaud${pg?`, environ ${fx(pg.ledLen/10)} cm`:''}`,'Colle cyanoacrylate ou colle pour PLA'];
   T.steps=['Imprimez les pièces du panorama debout, bord du bas sur le plateau, avec une bordure de 5 à 8 mm.','Imprimez le socle à plat. S’il est en plusieurs pièces, collez-les bout à bout sur une surface plane.','Collez le ruban LED au fond de la gorge intérieure du socle et sortez le câble par l’encoche arrière.','Glissez les pièces du panorama dans la rainure, dans l’ordre, une goutte de colle par joint.',...textStep,'Allumez : le relief apparaît tout le long de l’arc.']}
  else{const fr={none:'Lithophanie seule',window:'Lithophanie en cadre fenêtre',wall:'Boîte murale lumineuse',stand:'Boîte lumineuse sur socle'}[P.frame]||'Lithophanie';const{W,H}=dims();T.n=`${fr} ${fx(W)} × ${fx(H)} mm`;
-  T.files=[b+'_lithophanie_*.stl'].concat(P.frame!=='none'?[b+'_boitier_'+P.frame+'.stl']:[]).concat(P.frame==='wall'||P.frame==='stand'?[b+'_dos.stl']:[]);
+  T.files=[b+'_lithophanie_*.stl'].concat(P.frame!=='none'?[b+'_boitier_'+P.frame+'.stl']:[]).concat((P.frame==='wall'||P.frame==='stand')&&!P.mono?[b+'_dos.stl']:[]);
   const boxy=P.frame==='wall'||P.frame==='stand';
   T.mat=['PLA blanc pour la lithophanie',...(P.frame!=='none'?['PLA opaque (noir, bois, couleur) pour le cadre et le dos']:[]),...(boxy?['Ruban LED USB 5 V blanc chaud (ou guirlande LED à piles)','Ruban adhésif double face',...(P.frame==='wall'?['2 vis ou clous pour l’accroche murale']:[])]:[])];
   T.steps=['Imprimez la lithophanie face plate sur le plateau, remplissage 100 %, couches de 0,12 mm.',...(P.frame==='none'?['Placez-la devant une fenêtre, une lampe ou dans un photophore LED.']:[]),...(P.frame==='window'?['Imprimez le cadre face avant sur le plateau.','Glissez la lithophanie dans le cadre par le haut, relief vers l’arrière.','Placez le cadre contre une vitre ou devant une lampe.']:[]),
-   ...(boxy?['Imprimez le boîtier face avant sur le plateau, puis le dos à plat.','Glissez la lithophanie par la fente du haut, relief vers l’arrière, jusqu’en butée.','Collez le ruban LED en serpentin (ou en cadre) sur la face intérieure du dos, sans le plier à angle vif.','Faites passer le câble par l’encoche en bas du dos.','Emboîtez le dos à l’arrière du boîtier, il repose sur le petit rebord intérieur.',P.frame==='wall'?'Accrochez la boîte au mur par les deux trous en haut du dos.':'Posez la boîte sur son socle intégré.']:[]),
+   ...(boxy&&P.mono?['Imprimez le boîtier d’une seule pièce, dos sur le plateau (aucun support).','Par la fenêtre avant, collez le ruban LED en serpentin (ou en cadre) sur le fond intérieur, sans le plier à angle vif.','Faites passer le câble par le trou en bas du fond.','Glissez la lithophanie par la fente du haut, relief vers l’arrière, jusqu’en butée.',P.frame==='wall'?'Accrochez la boîte au mur par les deux trous du fond.':'Posez la boîte sur son socle intégré.']:[]),
+   ...(boxy&&!P.mono?['Imprimez le boîtier face avant sur le plateau, puis le dos à plat.','Glissez la lithophanie par la fente du haut, relief vers l’arrière, jusqu’en butée.','Collez le ruban LED en serpentin (ou en cadre) sur la face intérieure du dos, sans le plier à angle vif.','Faites passer le câble par l’encoche en bas du dos.','Emboîtez le dos à l’arrière du boîtier, il repose sur le petit rebord intérieur.',P.frame==='wall'?'Accrochez la boîte au mur par les deux trous en haut du dos.':'Posez la boîte sur son socle intégré.']:[]),
    ...textStep,'Allumez : l’image apparaît en transparence.']}
  return T;
 }
